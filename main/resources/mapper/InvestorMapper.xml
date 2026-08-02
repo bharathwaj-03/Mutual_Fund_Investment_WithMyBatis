@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+
+<mapper namespace="com.crimsonlogic.mutualfundinvestmentportfolio.mapper.InvestorMapper">
+
+    <resultMap id="investorResult"
+               type="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor">
+
+        <id property="userId"
+            column="user_id"/>
+
+        <result property="name"
+                column="name"/>
+
+        <result property="email"
+                column="email"/>
+
+        <result property="phoneNumber"
+                column="phone_number"/>
+
+        <result property="password"
+                column="password"/>
+
+        <result property="userRole"
+                column="user_role"/>
+
+        <result property="panNumber"
+                column="pan_number"/>
+
+        <result property="registrationDate"
+                column="registration_date"/>
+
+        <result property="riskProfile"
+                column="risk_profile"/>
+
+        <result property="active"
+                column="active"/>
+
+    </resultMap>
+
+    <select id="authenticateInvestor"
+            resultMap="investorResult">
+
+        SELECT *
+        FROM user u
+        INNER JOIN investor i
+        ON u.user_id = i.user_id
+        WHERE u.user_id = #{userId}
+        AND u.password = #{password}
+        AND u.user_role = #{role}
+
+    </select>
+
+    <insert id="insertInvestor">
+
+        INSERT INTO investor
+
+        (
+        user_id,
+        pan_number,
+        registration_date,
+        risk_profile,
+        active
+        )
+
+        VALUES
+
+        (
+        #{userId},
+        #{panNumber},
+        #{registrationDate},
+        #{riskProfile},
+        #{active}
+        )
+
+    </insert>
+
+    <select id="getInvestorByUserId"
+            resultMap="investorResult">
+
+        SELECT *
+
+        FROM user u
+
+        INNER JOIN investor i
+
+        ON u.user_id=i.user_id
+
+        WHERE u.user_id=#{userId}
+
+    </select>
+
+</mapper>

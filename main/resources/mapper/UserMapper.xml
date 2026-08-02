@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.crimsonlogic.mutualfundinvestmentportfolio.mapper.UserMapper">
+
+    <resultMap id="userResult"
+               type="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.User">
+
+        <id property="userId"
+            column="user_id"/>
+
+        <result property="name"
+                column="name"/>
+
+        <result property="email"
+                column="email"/>
+
+        <result property="phoneNumber"
+                column="phone_number"/>
+
+        <result property="password"
+                column="password"/>
+
+        <result property="userRole"
+                column="user_role"/>
+
+    </resultMap>
+
+    <insert id="insertUser">
+
+        INSERT INTO user
+        (
+        user_id,
+        name,
+        email,
+        phone_number,
+        password,
+        user_role
+        )
+
+        VALUES
+        (
+        #{userId},
+        #{name},
+        #{email},
+        #{phoneNumber},
+        #{password},
+        #{userRole}
+        )
+
+    </insert>
+
+    <select id="authenticateUser"
+            resultMap="userResult">
+
+        SELECT *
+        FROM user
+        WHERE user_id = #{userId}
+        AND password = #{password}
+        AND user_role = #{role}
+
+    </select>
+
+    <select id="getUserById"
+            resultMap="userResult">
+
+        SELECT *
+
+        FROM user
+
+        WHERE user_id=#{userId}
+
+    </select>
+
+</mapper>
