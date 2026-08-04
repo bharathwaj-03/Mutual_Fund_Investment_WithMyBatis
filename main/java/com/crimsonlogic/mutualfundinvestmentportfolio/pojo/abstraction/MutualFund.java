@@ -7,6 +7,44 @@ public abstract class MutualFund implements Comparable<MutualFund>{
     private double nav;
     private String fundCategory;
     private  String fundHouse;
+    private int minimumInvestment;
+
+    private double sipGainPerYear;
+
+    private double lumpSumGainPerYear;
+    private String fundCode;
+
+    public int getMinimumInvestment() {
+        return minimumInvestment;
+    }
+
+    public double getSipGainPerYear() {
+        return sipGainPerYear;
+    }
+
+    public double getLumpSumGainPerYear() {
+        return lumpSumGainPerYear;
+    }
+
+    public void setMinimumInvestment(int minimumInvestment) {
+        this.minimumInvestment = minimumInvestment;
+    }
+
+    public void setSipGainPerYear(double sipGainPerYear) {
+        this.sipGainPerYear = sipGainPerYear;
+    }
+
+    public void setLumpSumGainPerYear(double lumpSumGainPerYear) {
+        this.lumpSumGainPerYear = lumpSumGainPerYear;
+    }
+
+    public String getFundCode() {
+        return fundCode;
+    }
+
+    public void setFundCode(String fundCode) {
+        this.fundCode = fundCode;
+    }
 
     public String getFundHouse() {
         return fundHouse;
@@ -82,11 +120,11 @@ public abstract class MutualFund implements Comparable<MutualFund>{
         this.fundCategory = fundCategory;
     }
 
-    public abstract int getMinimumInvestment();
-
-    public abstract double getSipGainPerYear();
-
-    public abstract double getLumpSumGainPerYear();
+   // public abstract int getMinimumInvestment();
+//
+//    public abstract double getSipGainPerYear();
+//
+//    public abstract double getLumpSumGainPerYear();
 
 
 

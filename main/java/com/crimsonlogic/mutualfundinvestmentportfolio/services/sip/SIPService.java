@@ -1,5 +1,8 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.services.sip;
 
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.HoldingDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.PortfolioDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.SIPDBService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.MutualFund;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.financeactivity.SIP;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Holding;
@@ -10,11 +13,18 @@ import java.util.*;
 
 public class SIPService {
 
-    private final List<SIP> sipList = new ArrayList<>();
+  //  private final List<SIP> sipList = new ArrayList<>();
+  private final SIPDBService sipDBService =
+          new SIPDBService();
 
+    private final HoldingDBService holdingDBService =
+            new HoldingDBService();
+
+    private final PortfolioDBService portfolioDBService =
+            new PortfolioDBService();
     public void createSIP(SIP sip) {
 
-        sipList.add(sip);
+        sipDBService.insertSIP(sip);
 
         System.out.println(
                 "SIP created successfully."
@@ -24,71 +34,26 @@ public class SIPService {
 
     public SIP searchSIP(String sipId) {
 
-        for (SIP sip : sipList) {
-
-            if (sip.getSipId() == sipId) {
-                return sip;
-            }
-        }
-
-        return null;
+     return   sipDBService.insertSIP(sip);
     }
 
     public void modifySIP(String sipId,
                           double newMonthlyAmount) {
 
-        SIP sip = searchSIP(sipId);
-
-        if (sip != null) {
-
-            sip.setMonthlyAmount(
-                    newMonthlyAmount
-            );
-
-            System.out.println(
-                    "SIP updated successfully."
-            );
-
-        } else {
-
-            System.out.println(
-                    "SIP not found."
-            );
-        }
+        sipDBService.updateSIP(sip);
     }
 
     public void cancelSIP(String sipId) {
 
-        SIP sip = searchSIP(sipId);
+        sip.setSipStatus("CANCELLED");
 
-        if (sip != null) {
-
-            sip.setSipStatus("CANCELLED");
-
-            System.out.println(
-                    "SIP cancelled successfully."
-            );
-
-        } else {
-
-            System.out.println(
-                    "SIP not found."
-            );
-        }
+        sipDBService.updateSIP(sip);
     }
 
     public void viewAllSIPs() {
 
-        if (sipList.isEmpty()) {
-
-            System.out.println(
-                    "No SIPs available."
-            );
-
-            return;
-        }
-
-        sipList.forEach(System.out::println);
+        sipDBService
+                .getAllSIPs();
     }
 
 
@@ -110,11 +75,18 @@ public class SIPService {
         holding.setUnitsOwned(units);
         holding.setAverageNav(mutualFund.getNav());
 
-        portfolio.getHoldings().add(holding);
+        holding.setPortfolioId(
+                portfolio.getPortfolioId());
+
+        holdingDBService
+                .insertHolding(holding);
 
         sip.setNextInstallmentDate(
-                sip.getNextInstallmentDate().plusMonths(1)
-        );
+                sip.getNextInstallmentDate()
+                        .plusMonths(1));
+
+        sipDBService.updateSIP(sip);
+
     }
 
     public List<SIP> getSipList() {

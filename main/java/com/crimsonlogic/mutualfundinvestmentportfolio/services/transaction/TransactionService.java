@@ -1,6 +1,7 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.services.transaction;
 
 import com.crimsonlogic.mutualfundinvestmentportfolio.exception.TransactionNotFoundException;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.TransactionDBService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.Transaction;
 
 import java.util.ArrayList;
@@ -10,42 +11,45 @@ import java.util.PriorityQueue;
 
 public class TransactionService {
 
-    private final List<Transaction> transactionList =
-            new ArrayList<>();
+//    private final List<Transaction> transactionList =
+//            new ArrayList<>();
+//
+//    private final PriorityQueue<Transaction> transactionQueue =
+//            new PriorityQueue<>(
+//                    Comparator.comparing(
+//                            Transaction::getTransactionDateTime
+//                    ).reversed()
+//            );
 
-    private final PriorityQueue<Transaction> transactionQueue =
-            new PriorityQueue<>(
-                    Comparator.comparing(
-                            Transaction::getTransactionDateTime
-                    ).reversed()
-            );
+    private final TransactionDBService transactionDBService =
+            new TransactionDBService();
 
     public void addTransaction(
             Transaction transaction) {
 
-        transactionList.add(transaction);
-
-        transactionQueue.offer(transaction);
+        transactionDBService.insertTransaction(transaction);
 
         System.out.println(
                 "Transaction added successfully."
         );
 
-        System.out.println("Transaction list: "+transactionList);
+     //   System.out.println("Transaction list: "+transactionList);
     }
 
     public Transaction searchTransaction(String transactionId)
             throws TransactionNotFoundException {
 
-        for (Transaction transaction : transactionList) {
+        Transaction transaction =
+                transactionDBService
+                        .getTransactionById(transactionId);
 
-            if (transaction.getTransactionId() == transactionId) {
-                return transaction;
-            }
+        if (transaction == null) {
+
+            throw new TransactionNotFoundException(
+                    "Transaction not found.");
         }
 
-        throw new TransactionNotFoundException(
-                "Transaction with ID " + transactionId + " not found.");
+        return transaction;
     }
 
     public void removeTransaction(
@@ -61,9 +65,7 @@ public class TransactionService {
 
         if (transaction != null) {
 
-            transactionList.remove(transaction);
-
-            transactionQueue.remove(transaction);
+            transactionDBService.deleteTransaction(transactionId);
 
             System.out.println(
                     "Transaction removed successfully."
@@ -79,7 +81,11 @@ public class TransactionService {
 
     public void viewAllTransactions() {
 
-        if (transactionList.isEmpty()) {
+        List<Transaction> transactions =
+                transactionDBService.getAllTransactions();
+
+
+        if (transactions.isEmpty()) {
 
             System.out.println(
                     "No transactions available."
@@ -88,14 +94,15 @@ public class TransactionService {
             return;
         }
 
-        transactionList.forEach(
+        transactions.forEach(
                 System.out::println
         );
     }
 
-    public Transaction getLatestTransaction() {
+    public Transaction getLatestTransaction(){
 
-        return transactionQueue.peek();
+        return transactionDBService
+                .getLatestTransaction();
     }
 
     public void displayLatestTransaction() {
@@ -123,21 +130,25 @@ public class TransactionService {
 
     public double getTotalTransactionAmount() {
 
-        return transactionList.stream()
-                .mapToDouble(
-                        Transaction::getAmount
-                )
+        return transactionDBService
+                .getAllTransactions()
+                .stream()
+                .mapToDouble(Transaction::getAmount)
                 .sum();
     }
 
     public long getTransactionCount() {
 
-        return transactionList.size();
+        return transactionDBService
+                .getAllTransactions()
+                .size();
     }
 
     public List<Transaction> getTransactionsByAmount() {
 
-        return transactionList.stream()
+        return transactionDBService
+                .getAllTransactions()
+                .stream()
                 .sorted(
                         Comparator.comparingDouble(
                                 Transaction::getAmount
@@ -157,11 +168,5 @@ public class TransactionService {
                 .toList();
     }
 
-    public List<Transaction> getTransactionList() {
-        return transactionList;
-    }
 
-    public PriorityQueue<Transaction> getTransactionQueue() {
-        return transactionQueue;
-    }
 }

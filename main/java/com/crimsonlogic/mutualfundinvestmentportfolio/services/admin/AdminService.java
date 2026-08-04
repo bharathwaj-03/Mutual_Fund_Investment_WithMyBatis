@@ -11,6 +11,9 @@ import com.crimsonlogic.mutualfundinvestmentportfolio.mapper.AdminMapper;
 import com.crimsonlogic.mutualfundinvestmentportfolio.mapper.UserMapper;
 import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.mybatisutility.DBUtil;
 import org.apache.ibatis.session.SqlSession;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.AdminDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.UserDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.security.PasswordUtil;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -25,8 +28,14 @@ public class AdminService {
     private final PortfolioService portfolioService;
 
     private final TransactionService transactionService;
-    private final Map<String, Admin> adminMap =
-            new HashMap<>();
+//    private final Map<String, Admin> adminMap =
+//            new HashMap<>();
+
+    private final UserDBService userDBService =
+            new UserDBService();
+
+    private final AdminDBService adminDBService =
+            new AdminDBService();
 
     public AdminService(
             InvestorService investorService,
@@ -42,133 +51,72 @@ public class AdminService {
 
 
     }
+
     public boolean authenticateAdmin(
             String userId,
-            String password) {
+            String password){
 
-        try (SqlSession session =
-                     DBUtil.getSession()) {
+        Admin admin =
+                adminDBService
+                        .getAdminByUserId(
+                                userId);
 
-            AdminMapper adminMapper =
-                    session.getMapper(AdminMapper.class);
+        if(admin == null){
 
-            Admin admin =
-                    adminMapper.authenticateAdmin(
-                            userId,
-                            password,"ADMIN");
+            System.out.println("Admin not found.");
 
-
-            if (admin == null) {
-
-                System.out.println("Invalid User ID or Password.");
-
-                return false;
-            }
-
-            System.out.println("\nWelcome Admin "
-                    + admin.getName());
-
-            return true;
+            return false;
         }
+
+        if(!PasswordUtil.verifyPassword(
+                password,
+                admin.getPassword())){
+
+            System.out.println("Incorrect Password.");
+
+            return false;
+        }
+
+        System.out.println(
+                "\nWelcome Admin "
+                        + admin.getName());
+
+        return true;
     }
-//    private void initializeAdmins() {
-//
-//        Admin admin1 =
-//                new Admin(
-//                        "ADM001",
-//                        "Deepak",
-//                        "deepak@gmail.com",
-//                        "9009009001",
-//                        40,
-//                        "deep@37",
-//                        "*123#ADM");
-//        Admin admin2 =
-//                new Admin(
-//                        "ADM002",
-//                        "Deepak",
-//                        "deepak@gmail.com",
-//                        "9009009001",
-//                        40,
-//                        "deep@37",
-//                        "*123#ADM");
-//
-//        Admin admin3 =
-//                new Admin(
-//                        "ADM003",
-//                        "Deepak",
-//                        "deepak@gmail.com",
-//                        "9009009001",
-//                        40,
-//                        "deep@37",
-//                        "*123#ADM");
-//
-//
-//
-//        adminMap.put(
-//                admin1.getUserId(),
-//                admin1);
-//        adminMap.put(
-//                admin2.getUserId(),
-//                admin2);
-//        adminMap.put(
-//                admin3.getUserId(),
-//                admin3);
-//
-//
-//        System.out.println("Admin created");
-//        System.out.println(adminMap.get("deep@37"));
-//    }
+
 
     private void initializeAdmins() {
 
-        try(SqlSession session =
-                    DBUtil.getSession()) {
+        createAdmin(
+                "ADM001",
+                "Deepak",
+                "deep@37",
+                "A001");
 
-            UserMapper userMapper =
-                    session.getMapper(UserMapper.class);
+        createAdmin(
+                "ADM002",
+                "Rahul",
+                "rahul@37",
+                "A002");
 
-            AdminMapper adminMapper =
-                    session.getMapper(AdminMapper.class);
-
-            createAdmin(
-                    userMapper,
-                    adminMapper,
-                    "ADM001",
-                    "Deepak",
-                    "deep@37",
-                    "A001");
-
-            createAdmin(
-                    userMapper,
-                    adminMapper,
-                    "ADM002",
-                    "Rahul",
-                    "rahul@37",
-                    "A002");
-
-            createAdmin(
-                    userMapper,
-                    adminMapper,
-                    "ADM003",
-                    "Manager",
-                    "manager@37",
-                    "A003");
-
-        }
+        createAdmin(
+                "ADM003",
+                "Manager",
+                "manager@37",
+                "A003");
     }
 
-    private void createAdmin(
-            UserMapper userMapper,
-            AdminMapper adminMapper,
-            String userId,
+
+            private void createAdmin(
+                    String userId,
             String name,
             String password,
             String adminCode){
 
-        if(userMapper.getUserById(userId)!=null){
+                if(userDBService.getUserById(userId)!=null){
 
-            return;
-        }
+                    return;
+                }
 
         Admin admin=new Admin();
 
@@ -176,7 +124,9 @@ public class AdminService {
 
         admin.setName(name);
 
-        admin.setPassword(password);
+                admin.setPassword(
+                        PasswordUtil.hashPassword(
+                                password));
 
         admin.setEmail(name.toLowerCase()+"@gmail.com");
 
@@ -188,9 +138,9 @@ public class AdminService {
 
         admin.setCreatedDate(DateUtil.getCurrentDate());
 
-        userMapper.insertUser(admin);
+                userDBService.insertUser(admin);
 
-        adminMapper.insertAdmin(admin);
+                adminDBService.insertAdmin(admin);
     }
 
     public void viewAllInvestors() {

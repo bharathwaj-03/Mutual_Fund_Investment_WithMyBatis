@@ -11,6 +11,8 @@ public class Holding {
     private double unitsOwned;
     private double investedAmount;
     private double averageNav;
+ //   private String portfolioId;
+    private Portfolio portfolio;
 
 
 
@@ -68,6 +70,13 @@ public class Holding {
         this.averageNav = averageNav;
     }
 
+//    public String getPortfolioId() {
+//        return portfolioId;
+//    }
+//
+//    public void setPortfolioId(String portfolioId) {
+//        this.portfolioId = portfolioId;
+//    }
     @Override
     public String toString() {
         return "Holding{" +

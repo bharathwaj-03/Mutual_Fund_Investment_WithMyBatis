@@ -1,19 +1,30 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.services.portfolio;
 
 import com.crimsonlogic.mutualfundinvestmentportfolio.exception.PortfolioNotFoundException;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.HoldingDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.PortfolioDBService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Holding;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Portfolio;
 import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.DateUtil;
 import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.IdGeneratorUtil;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PortfolioService {
 
-    private final Map<String, Portfolio> portfolioMap =
-            new ConcurrentHashMap<>();
+    //private final Map<String, Portfolio> portfolioMap =
+        //    new ConcurrentHashMap<>();
+
+    private final PortfolioDBService
+            portfolioDBService =
+            new PortfolioDBService();
+
+    private final HoldingDBService
+            holdingDBService =
+            new HoldingDBService();
 
 
 
@@ -26,12 +37,15 @@ public class PortfolioService {
         Portfolio portfolio= new Portfolio();
         portfolio.setInvestorId(investorId);
         portfolio.setPortfolioId(IdGeneratorUtil.generatePortfolioId());
-        portfolio.setLastActivityDate(DateUtil.getCurrentDate());
+      //  portfolio.setLastActivityDate(DateUtil.getCurrentDate());
+        portfolio.setLastActivityDate(
+                LocalDate.now());
 
-        portfolioMap.put(
-                portfolio.getInvestorId(),
-                portfolio
-        );
+        portfolioDBService
+                .updatePortfolio(portfolio);
+
+        portfolioDBService
+                .insertPortfolio(portfolio);
 
         System.out.println(
                 "Portfolio created successfully."
@@ -51,7 +65,18 @@ public class PortfolioService {
             return;
         }
 
-        portfolio.getHoldings().add(holding);
+//        portfolio.getHoldings().add(holding);
+        holding.setPortfolioId(
+                portfolio.getPortfolioId());
+
+        holdingDBService
+                .insertHolding(holding);
+
+        portfolio.setLastActivityDate(
+                LocalDate.now());
+
+        portfolioDBService
+                .updatePortfolio(portfolio);
 
         portfolio.setLastActivityDate(LocalDate.now());
 
@@ -76,14 +101,16 @@ public class PortfolioService {
             System.out.println(e.getMessage());
         }
 
-        return portfolioMap.get(investorId);
+        return portfolioDBService
+                .getPortfolioByUserId(investorId);;
     }
 
     public void displayPortfolio(
-            long investorId) {
+            String investorId) {
 
         Portfolio portfolio =
-                portfolioMap.get(investorId);
+                portfolioDBService
+                        .getPortfolioByUserId(investorId);;
 
         if (portfolio != null) {
 
@@ -136,20 +163,18 @@ public class PortfolioService {
     }
 
     public void deletePortfolio(
-            long investorId) {
+            String investorId) {
 
-        if (portfolioMap.remove(
-                investorId) != null) {
+        Portfolio portfolio =
+                portfolioDBService
+                        .getPortfolioByUserId(
+                                investorId);
 
-            System.out.println(
-                    "Portfolio deleted successfully."
-            );
+        if(portfolio!=null){
 
-        } else {
-
-            System.out.println(
-                    "Portfolio not found."
-            );
+            portfolioDBService
+                    .deletePortfolio(
+                            portfolio.getPortfolioId());
         }
     }
     public Holding getHolding(String investorId,
@@ -163,12 +188,10 @@ public class PortfolioService {
             return null;
         }
 
-        return portfolio.getHoldings()
-                .stream()
-                .filter(h ->
-                        h.getHoldingId()==holdingId)
-                .findFirst()
-                .orElse(null);
+        return holdingDBService
+                .getHoldingByPortfolioAndFund(
+                        portfolio.getPortfolioId(),
+                        holdingId);
     }
 
     public double calculatePortfolioValue(
@@ -182,12 +205,15 @@ public class PortfolioService {
             return 0.0;
         }
 
-        return portfolio.getHoldings()
-                .stream()
-                .mapToDouble(holding ->
-                        holding.getUnitsOwned()
-                                * holding.getMutualFund()
-                                .getNav())
+        List<Holding> holdings =
+                holdingDBService
+                        .getHoldingsByPortfolio(
+                                portfolio.getPortfolioId());
+
+        return holdings.stream()
+                .mapToDouble(
+                        h -> h.getUnitsOwned()
+                                * h.getMutualFund().getNav())
                 .sum();
     }
 

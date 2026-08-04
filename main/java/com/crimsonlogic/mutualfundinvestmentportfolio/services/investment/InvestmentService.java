@@ -4,10 +4,15 @@ import com.crimsonlogic.mutualfundinvestmentportfolio.exception.InvalidDateExcep
 import com.crimsonlogic.mutualfundinvestmentportfolio.exception.InvalidInvestmentException;
 import com.crimsonlogic.mutualfundinvestmentportfolio.exception.MutualFundNotFoundException;
 import com.crimsonlogic.mutualfundinvestmentportfolio.exception.StringValidationException;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.HoldingDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.InvestmentDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.MutualFundDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.PortfolioDBService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.MutualFund;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.financeactivity.Investment;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.financeactivity.SIP;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Holding;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Portfolio;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.transaction.BuyTransaction;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.transaction.SIPTransaction;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor;
@@ -34,11 +39,24 @@ import java.util.Scanner;
 
 public class InvestmentService {
 
-    private List<Investment> investmentList =
-            new ArrayList<>();
+//    private List<Investment> investmentList =
+//            new ArrayList<>();
+
 
     private Scanner sc =
             new Scanner(System.in);
+
+    private final InvestmentDBService investmentDBService =
+            new InvestmentDBService();
+
+    private final PortfolioDBService portfolioDBService =
+            new PortfolioDBService();
+
+    private final HoldingDBService holdingDBService =
+            new HoldingDBService();
+
+    private final MutualFundDBService mutualFundDBService =
+            new MutualFundDBService();
 
     private MutualFundService mutualFundService;
 
@@ -238,7 +256,8 @@ public class InvestmentService {
                         mutualFund,
                         amount);
 
-        investmentList.add(investment);
+        investmentDBService.insertInvestment(
+                investment);
 
         BuyTransaction transaction =
                 createBuyTransaction(amount);
@@ -248,13 +267,26 @@ public class InvestmentService {
         transactionService.addTransaction(transaction);
 
         Holding holding =
-                createHolding(mutualFund,
+                createHolding(
+                        mutualFund,
                         amount,
                         investment.getUnitsPurchased());
 
-        portfolioService.updatePortfolio(
-                investor.getUserId(),
+        Portfolio portfolio =
+                portfolioDBService.getPortfolioByUserId(
+                        investor.getUserId());
+
+        holding.setPortfolioId(
+                portfolio.getPortfolioId());
+
+        holdingDBService.insertHolding(
                 holding);
+
+        portfolio.setLastActivityDate(
+                DateUtil.getCurrentDate());
+
+        portfolioDBService.updatePortfolio(
+                portfolio);
 
         System.out.println("\nInvestment Successful.");
         System.out.println("--------------------------------");
@@ -566,9 +598,21 @@ public class InvestmentService {
                         monthlyAmount,
                         sip.getUnitsPurchased());
 
-        portfolioService.updatePortfolio(
-                investor.getUserId(),
+        Portfolio portfolio =
+                portfolioDBService.getPortfolioByUserId(
+                        investor.getUserId());
+
+        holding.setPortfolioId(
+                portfolio.getPortfolioId());
+
+        holdingDBService.insertHolding(
                 holding);
+
+        portfolio.setLastActivityDate(
+                DateUtil.getCurrentDate());
+
+        portfolioDBService.updatePortfolio(
+                portfolio);
 
         System.out.println(
                 "\nSIP Started Successfully.");
@@ -712,25 +756,26 @@ public class InvestmentService {
         return holding;
     }
 
-    public Investment searchInvestment(
-            long investmentId) {
 
-        for (Investment investment :
-                investmentList) {
 
-            if (investment.getActivityId()
-                    == investmentId) {
+        public Investment searchInvestment(
+                String investmentId){
 
-                return investment;
-            }
+            return investmentDBService
+                    .getInvestmentById(
+                            investmentId);
         }
 
-        return null;
-    }
 
-    public void displayAllInvestments() {
 
-        if (investmentList.isEmpty()) {
+
+    public void displayAllInvestments(){
+
+        List<Investment> investments =
+                investmentDBService
+                        .getAllInvestments();
+
+        if(investments.isEmpty()){
 
             System.out.println(
                     "No investments available.");
@@ -738,19 +783,21 @@ public class InvestmentService {
             return;
         }
 
-        investmentList.forEach(
+        investments.forEach(
                 System.out::println);
     }
+    public double getTotalInvestmentAmount(){
 
-    public double getTotalInvestmentAmount() {
-
-        return investmentList.stream()
+        return investmentDBService
+                .getAllInvestments()
+                .stream()
                 .mapToDouble(
                         Investment::getAmount)
                 .sum();
     }
 
     public List<Investment> getInvestmentList() {
-        return investmentList;
+        return investmentDBService
+                .getAllInvestments();
     }
 }

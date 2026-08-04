@@ -15,8 +15,11 @@ import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.mybatisutility.D
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.User;
 import org.apache.ibatis.session.SqlSession;
 //import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.ScannerUtil;
-
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.InvestorDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.UserDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.security.PasswordUtil;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
@@ -24,8 +27,14 @@ import java.util.Scanner;
 
 public class InvestorService {
 
-    private final Map<String, Investor> investorMap =
-            new HashMap<>();
+//    private final Map<String, Investor> investorMap =
+//            new HashMap<>();
+
+    private final UserDBService userDBService =
+            new UserDBService();
+
+    private final InvestorDBService investorDBService =
+            new InvestorDBService();
 
     private final PortfolioService portfolioService;
 
@@ -169,20 +178,13 @@ public class InvestorService {
         investor.setUserRole("INVESTOR");
 
 //        investorMap.put(investor.getUserId(), investor);
-        try(SqlSession session=
-                    DBUtil.getSession()){
+        investor.setPassword(
+                PasswordUtil.hashPassword(
+                        investor.getPassword()));
 
-            UserMapper userMapper=
-                    session.getMapper(UserMapper.class);
+        userDBService.insertUser(investor);
 
-            InvestorMapper investorMapper=
-                    session.getMapper(InvestorMapper.class);
-
-            userMapper.insertUser(investor);
-
-            investorMapper.insertInvestor(investor);
-
-        }
+        investorDBService.insertInvestor(investor);
 
         System.out.println("\nInvestor Registered Successfully.");
         System.out.println(investor);
@@ -221,80 +223,58 @@ public class InvestorService {
 //    }
 
     public Investor searchInvestor(
-            long investorId) {
+            String investorId) {
 
-        return investorMap.get(investorId);
+        return investorDBService.getInvestorByUserId(
+                investorId);
     }
-
-//    public boolean authenticateInvestor(String userId,
-//                                        String password) {
-//
-//        Investor investor = investorMap.get(userId);
-//
-//        if(investor == null){
-//
-//            System.out.println("Investor not found.");
-//
-//            return false;
-//        }
-//
-//        if(!investor.getPassword().equals(password)){
-//
-//            System.out.println("Incorrect Password.");
-//
-//            return false;
-//        }
-//
-//        System.out.println("\nWelcome Back "
-//                + investor.getName());
-//
-//        investmentService.startInvestment(investor);
-//
-//        return true;
-//    }
 
     public boolean authenticateInvestor(
             String userId,
-            String password) {
+            String password){
 
-        try (SqlSession session =
-                     DBUtil.getSession()) {
+        Investor investor =
+                investorDBService
+                        .getInvestorByUserId(
+                                userId);
 
-            InvestorMapper investorMapper =
-                    session.getMapper(InvestorMapper.class);
+        if(investor == null){
 
-            Investor investor =
-                    investorMapper.authenticateInvestor(
-                            userId,
-                            password,"INVESTOR");
+            System.out.println("Investor not found.");
 
-            if (investor == null) {
-
-                System.out.println("Invalid User ID or Password.");
-
-                return false;
-            }
-
-
-
-            System.out.println("\nWelcome Back "
-                    + investor.getName());
-
-            investmentService.startInvestment(investor);
-
-            return true;
+            return false;
         }
+
+        if(!PasswordUtil.verifyPassword(
+                password,
+                investor.getPassword())){
+
+            System.out.println("Incorrect Password.");
+
+            return false;
+        }
+
+        System.out.println(
+                "\nWelcome Back "
+                        + investor.getName());
+
+        investmentService.startInvestment(
+                investor);
+
+        return true;
     }
 
     public void updateInvestor(
-            long investorId,
+            String userId,
             String email,
-            String phone) {
+            String phone){
 
         Investor investor =
-                investorMap.get(investorId);
+                investorDBService
+                        .getInvestorByUserId(
+                                userId);
 
-        if (investor == null) {
+        if(investor == null){
 
             System.out.println("Investor Not Found.");
 
@@ -305,30 +285,30 @@ public class InvestorService {
 
         investor.setPhoneNumber(phone);
 
+        investorDBService
+                .updateInvestor(investor);
+
         System.out.println(
                 "Investor Updated Successfully.");
     }
 
     public void deleteInvestor(
-            long investorId) {
+            String userId){
 
-        if (investorMap.remove(investorId)
-                != null) {
+        investorDBService
+                .deleteInvestor(userId);
 
-            System.out.println(
-                    "Investor Deleted Successfully.");
-        }
-
-        else {
-
-            System.out.println(
-                    "Investor Not Found.");
-        }
+        System.out.println(
+                "Investor Deleted Successfully.");
     }
 
     public void viewAllInvestors() {
 
-        if (investorMap.isEmpty()) {
+        List<Investor> investors =
+                investorDBService
+                        .getAllInvestors();
+
+        if(investors.isEmpty()){
 
             System.out.println(
                     "No Investors Found.");
@@ -336,12 +316,9 @@ public class InvestorService {
             return;
         }
 
-        investorMap.values()
-                .forEach(System.out::println);
+        investors.forEach(
+                System.out::println);
     }
 
-    public Map<String, Investor> getInvestorMap() {
 
-        return investorMap;
-    }
 }

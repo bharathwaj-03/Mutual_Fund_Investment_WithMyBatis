@@ -1,6 +1,8 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.financeactivity;
 
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.FinancialActivity;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.MutualFund;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor;
 
 import java.time.LocalDate;
 import java.util.Objects;
@@ -9,12 +11,15 @@ public class SIP  {
 
 
     private String investorId;
-    private String fundId;
+ //   private String fundId;
     private double assetGainPerYear;
     private double assetGainTotalInvestedYears;
     private LocalDate activityDate;
     private double monthlyAmount;
-    private String sipId;
+  //  private String sipId;
+  private Investor investor;
+
+    private MutualFund mutualFund;
     private int investmentYears;
 
     public int getInvestmentYears() {

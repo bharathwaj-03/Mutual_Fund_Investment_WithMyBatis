@@ -1,5 +1,7 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio;
 
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -8,7 +10,8 @@ import java.util.Objects;
 public class Portfolio {
 
     private String portfolioId;
-    private String investorId;
+   // private String investorId;
+    private Investor investor;
     private List<Holding> holdings = new ArrayList<>();
 
     private LocalDate lastActivityDate;

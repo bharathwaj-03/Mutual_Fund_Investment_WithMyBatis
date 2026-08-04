@@ -1,6 +1,7 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.services.mutualfund;
 
 import com.crimsonlogic.mutualfundinvestmentportfolio.exception.MutualFundNotFoundException;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.MutualFundDBService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.MutualFund;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.fund.DebtFund;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.fund.EquityFund;
@@ -11,6 +12,9 @@ import java.util.*;
 import static com.crimsonlogic.mutualfundinvestmentportfolio.utilities.IdGeneratorUtil.generateFundId;
 
 public class MutualFundService {
+
+    private final MutualFundDBService mutualFundDBService =
+            new MutualFundDBService();
 
     private final Map<String, MutualFund> fundsMap =
             new LinkedHashMap<>();
@@ -29,17 +33,17 @@ public class MutualFundService {
 
     public MutualFundService() {
 
-        debtSchemes.put("SBI Debt Income Fund", 250);
-        debtSchemes.put("ICICI Corporate Bond Fund", 300);
-        debtSchemes.put("HDFC Government Securities Fund", 300);
-
-        equitySchemes.put("SBI Bluechip Fund", 500);
-        equitySchemes.put("ICICI Equity Fund", 600);
-        equitySchemes.put("HDFC Top 100 Fund", 700);
-
-        hybridSchemes.put("SBI Hybrid Fund", 400);
-        hybridSchemes.put("ICICI Balanced Advantage", 450);
-        hybridSchemes.put("HDFC Hybrid Equity", 500);
+//        debtSchemes.put("SBI Debt Income Fund", 250);
+//        debtSchemes.put("ICICI Corporate Bond Fund", 300);
+//        debtSchemes.put("HDFC Government Securities Fund", 300);
+//
+//        equitySchemes.put("SBI Bluechip Fund", 500);
+//        equitySchemes.put("ICICI Equity Fund", 600);
+//        equitySchemes.put("HDFC Top 100 Fund", 700);
+//
+//        hybridSchemes.put("SBI Hybrid Fund", 400);
+//        hybridSchemes.put("ICICI Balanced Advantage", 450);
+//        hybridSchemes.put("HDFC Hybrid Equity", 500);
     }
 
 
@@ -81,10 +85,8 @@ public class MutualFundService {
 
         if (mutualFund != null) {
 
-            fundsMap.put(
-                    mutualFund.getFundName(),
-                    mutualFund
-            );
+            mutualFundDBService.insertFund(
+                    mutualFund);
 
             System.out.println("\nFund Selected Successfully");
 
@@ -141,27 +143,30 @@ public class MutualFundService {
 
         DebtFund debtFund = new DebtFund();
 
-        List<String> fundNames =
-                new ArrayList<>(debtSchemes.keySet());
+        List<MutualFund> funds =
+                mutualFundDBService.getFundsByCategory(
+                        "Debt Fund");
 
         System.out.println("\n===== DEBT FUNDS =====");
 
-        for (int i = 0; i < fundNames.size(); i++) {
+        for(int i=0;i<funds.size();i++){
 
-            String name = fundNames.get(i);
+            MutualFund fund =
+                    funds.get(i);
 
-            System.out.println((i + 1) + ". "
-                    + name
-                    + " (Minimum Investment $"
-                    + debtSchemes.get(name)
-                    + ")");
+            System.out.println(
+                    (i+1)+". "
+                            +fund.getFundName()
+                            +" (Minimum Investment ₹"
+                            +fund.getMinimumInvestment()
+                            +")");
         }
 
         System.out.print("Choose Fund : ");
 
         int choice = sc.nextInt();
 
-        while (choice < 1 || choice > fundNames.size()) {
+        while (choice < 1 || choice > funds.size()) {
 
             System.out.println("Invalid Choice.");
 
@@ -170,57 +175,63 @@ public class MutualFundService {
             choice = sc.nextInt();
         }
 
-        String selectedFund = fundNames.get(choice - 1);
+        DebtFund selectedFund =
+                (DebtFund) funds.get(choice-1);
 
-        debtFund.setFundId(generateFundId());
+      //  debtFund.setFundId(generateFundId());
+//
+//        debtFund.setFundName(selectedFund);
+//
+//        debtFund.setFundHouse(selectedFund.split("\\s+")[0]+"Mutual Fund");
+//
+//        debtFund.setFundCategory("Debt Fund");
+//
+//        debtFund.setMinimumInvestment(
+//                debtSchemes.get(selectedFund));
+//
+//        debtFund.setNav(
+//                debtSchemes.get(selectedFund));
+//
+//        debtFund.setRiskLevel("Low");
+//
+//        System.out.println("\nSelected Fund");
+//
+//        System.out.println("Fund Name: "+debtFund.getFundName()+" Fund Category: "+debtFund.getFundCategory()+  "Fund House: "+debtFund.getFundHouse()+ " (Minumum Investement/NAV): "+debtFund.getMinimumInvestment());
 
-        debtFund.setFundName(selectedFund);
-
-        debtFund.setFundHouse(selectedFund.split("\\s+")[0]+"Mutual Fund");
-
-        debtFund.setFundCategory("Debt Fund");
-
-        debtFund.setMinimumInvestment(
-                debtSchemes.get(selectedFund));
-
-        debtFund.setNav(
-                debtSchemes.get(selectedFund));
-
-        debtFund.setRiskLevel("Low");
-
-        System.out.println("\nSelected Fund");
-
-        System.out.println("Fund Name: "+debtFund.getFundName()+" Fund Category: "+debtFund.getFundCategory()+  "Fund House: "+debtFund.getFundHouse()+ " (Minumum Investement/NAV): "+debtFund.getMinimumInvestment());
-
-        return debtFund;
+        return selectedFund;
     }
 
     private EquityFund createEquityFund() {
 
         EquityFund equityFund = new EquityFund();
 
-        List<String> fundNames =
-                new ArrayList<>(equitySchemes.keySet());
+    List<MutualFund> funds=    mutualFundDBService
+                .getFundsByCategory(
+                        "Equity Fund");
+
+     //   List<String> fundNames =
+        //        new ArrayList<>(equitySchemes.keySet());
 
 
 
         System.out.println("\n===== EQUITY FUNDS =====");
 
-        for (int i = 0; i < fundNames.size(); i++) {
+        for (int i = 0; i < funds.size(); i++) {
 
-            String name = fundNames.get(i);
+           MutualFund fund = funds.get(i);
 
-            System.out.println((i + 1) + ". "
-                    + name
-                    + " (Minimum Investment $"
-                    + equitySchemes.get(name)
-                    + ")");
+            System.out.println(
+                    (i + 1) + ". "
+                            + fund.getFundName()
+                            + " (Minimum Investment ₹"
+                            + fund.getMinimumInvestment()
+                            + ")");
         }
         System.out.print("Choose Fund : ");
 
         int choice = sc.nextInt();
 
-        while (choice < 1 || choice > fundNames.size()) {
+        while (choice < 1 || choice > funds.size()) {
 
             System.out.println("Invalid Choice.");
 
@@ -229,61 +240,66 @@ public class MutualFundService {
             choice = sc.nextInt();
         }
 
-        String selectedFund =
-                fundNames.get(choice - 1);
+        EquityFund selectedFund =
+                (EquityFund) funds.get(choice - 1);
 
-        equityFund.setFundCategory("Equity Fund");
+//        equityFund.setFundCategory("Equity Fund");
+//
+//        equityFund.setFundName(selectedFund);
+//
+//        equityFund.setFundHouse(selectedFund.split("\\s+")[0]+"Mutual Fund");
+//
+//        equityFund.setMinimumInvestment(
+//                equitySchemes.get(selectedFund));
+//
+//        equityFund.setNav(
+//                equitySchemes.get(selectedFund));
+//
+//        equityFund.setRiskLevel("High");
+//
+//        equityFund.setFundId(generateFundId());
+//
+//        System.out.println("\nSelected Fund");
+//
+//        System.out.println("Fund Name: "+equityFund.getFundName()+" Fund Category: "+equityFund.getFundCategory()+ "Fund House: "+equityFund.getFundHouse()+ " Minumum Investement: "+equityFund.getMinimumInvestment());
 
-        equityFund.setFundName(selectedFund);
 
-        equityFund.setFundHouse(selectedFund.split("\\s+")[0]+"Mutual Fund");
-
-        equityFund.setMinimumInvestment(
-                equitySchemes.get(selectedFund));
-
-        equityFund.setNav(
-                equitySchemes.get(selectedFund));
-
-        equityFund.setRiskLevel("High");
-
-        equityFund.setFundId(generateFundId());
-
-        System.out.println("\nSelected Fund");
-
-        System.out.println("Fund Name: "+equityFund.getFundName()+" Fund Category: "+equityFund.getFundCategory()+ "Fund House: "+equityFund.getFundHouse()+ " Minumum Investement: "+equityFund.getMinimumInvestment());
-
-
-        return equityFund;
+        return selectedFund;
     }
 
     private HybridFund createHybridFund() {
 
         HybridFund hybridFund = new HybridFund();
 
-        List<String> fundNames =
-                new ArrayList<>(hybridSchemes.keySet());
+//        List<String> fundNames =
+//                new ArrayList<>(hybridSchemes.keySet());
+
+        List<MutualFund> funds=    mutualFundDBService
+                .getFundsByCategory(
+                        "Hybrid Fund");
 
 
 
 
         System.out.println("\n===== HYBRID FUNDS =====");
 
-        for (int i = 0; i < fundNames.size(); i++) {
+        for (int i = 0; i < funds.size(); i++) {
 
-            String name = fundNames.get(i);
+            MutualFund fund = funds.get(i);
 
-            System.out.println((i + 1) + ". "
-                    + name
-                    + " (Minimum Investment $"
-                    + hybridSchemes.get(name)
-                    + ")");
+            System.out.println(
+                    (i + 1) + ". "
+                            + fund.getFundName()
+                            + " (Minimum Investment ₹"
+                            + fund.getMinimumInvestment()
+                            + ")");
         }
 
         System.out.print("Choose Fund : ");
 
         int choice = sc.nextInt();
 
-        while (choice < 1 || choice > fundNames.size()) {
+        while (choice < 1 || choice > funds.size()) {
 
             System.out.println("Invalid Choice.");
 
@@ -292,30 +308,11 @@ public class MutualFundService {
             choice = sc.nextInt();
         }
 
-        String selectedFund =
-                fundNames.get(choice - 1);
+        HybridFund selectedFund =
+                (HybridFund) funds.get(choice - 1);
 
-        hybridFund.setFundCategory("Hybrid Fund");
 
-        hybridFund.setFundName(selectedFund);
-
-        hybridFund.setFundHouse(selectedFund.split("\\s+")[0]+"Mutual Fund");
-
-        hybridFund.setMinimumInvestment(
-                hybridSchemes.get(selectedFund));
-
-        hybridFund.setNav(
-                hybridSchemes.get(selectedFund));
-
-        hybridFund.setRiskLevel("Medium");
-
-        hybridFund.setFundId(generateFundId());
-
-        System.out.println("\nSelected Fund");
-
-        System.out.println("Fund Name: "+hybridFund.getFundName()+" Fund Category:  "+hybridFund.getFundCategory()+ "Fund House: "+hybridFund.getFundHouse()+ " Minumum Investement: "+hybridFund.getMinimumInvestment());
-
-        return hybridFund;
+        return selectedFund;
     }
 
     /*
@@ -327,124 +324,111 @@ public class MutualFundService {
 // ADD FUND
 // ========================
 
-    public void addFund(int category){
-
-        Map<String,Integer> schemes =
-                getSchemeMap(category);
-
-        System.out.print("Enter Fund Name : ");
-        String name = sc.nextLine();
-
-        System.out.print("Minimum Investment : ");
-        int amount = sc.nextInt();
-
-        schemes.put(name,amount);
-
-        System.out.println("Fund Added Successfully.");
-    }
+//    public void addFund(int category){
+//
+////        Map<String,Integer> schemes =
+////                getSchemeMap(category);
+////
+////        System.out.print("Enter Fund Name : ");
+////        String name = sc.nextLine();
+////
+////        System.out.print("Minimum Investment : ");
+////        int amount = sc.nextInt();
+//        MutualFund fund =
+//                new DebtFund(); // or based on category
+//
+//        fund.setFundId(
+//                generateFundId());
+//
+//        fund.setFundName(name);
+//
+//        fund.setMinimumInvestment(amount);
+//
+//...
+//
+//        mutualFundDBService
+//                .insertFund(fund);
+//
+//        schemes.put(name,amount);
+//
+//        System.out.println("Fund Added Successfully.");
+//    }
 
     public void updateFund(int category){
 
-        Map<String,Integer> schemes =
-                getSchemeMap(category);
+        System.out.print("Enter Fund Name : ");
+        sc.nextLine();
+        String fundName = sc.nextLine();
 
-        System.out.print("Enter Fund Name you want to update: ");
+        MutualFund fund =
+                mutualFundDBService.getFundByName(fundName);
 
-
-        String fund = sc.nextLine();
-
-        try{
-            if(schemes.containsKey(fund)){
-                System.out.print("Minimum Investment : ");
-                int amount = sc.nextInt();
-                schemes.put(fund,amount);
-                System.out.println("Fund Updated Successfully.");
-
-            }else{
-                throw new MutualFundNotFoundException("Entered fund is not available , please enter current fund name");
-            }
-        } catch(Exception e){
-            System.out.println(e.getMessage());
+        if (fund == null) {
+            System.out.println("Fund not found.");
+            return;
         }
 
+        System.out.print("Enter New Minimum Investment : ");
+        double amount = sc.nextDouble();
 
+        fund.setMinimumInvestment(amount);
+        fund.setNav(amount);
 
+        mutualFundDBService.updateFund(fund);
 
+        System.out.println("Fund Updated Successfully.");
 
 
 
     }
     public void deleteFund(int category){
 
-        Map<String,Integer> schemes =
-                getSchemeMap(category);
-
         System.out.print("Enter Fund Name : ");
-
         sc.nextLine();
+        String fundName = sc.nextLine();
 
-        String name = sc.nextLine();
+        MutualFund fund =
+                mutualFundDBService.getFundByName(fundName);
 
-        if(schemes.remove(name)!=null){
-
-            System.out.println("Deleted Successfully.");
-
-        }else{
-
-            System.out.println("Fund Not Found.");
-
+        if (fund == null) {
+            System.out.println("Fund not found.");
+            return;
         }
+
+        mutualFundDBService.deleteFund(fund.getFundId());
+
+        System.out.println("Fund Deleted Successfully.");
 
     }
     public void displayFunds(int category){
-        Map<String,Integer> schemes =
-                getSchemeMap(category);
-        schemes.forEach(
-                (name,amount)->
-                        System.out.println(name+" ₹"+amount)
-        );
+        String categoryName = switch (category) {
+            case 1 -> "Debt Fund";
+            case 2 -> "Equity Fund";
+            case 3 -> "Hybrid Fund";
+            default -> "";
+        };
+
+        mutualFundDBService
+                .getFundsByCategory(categoryName)
+                .forEach(System.out::println);
     }
     public void searchFunds(int category){
-        Map<String,Integer> schemes =
-                getSchemeMap(category);
+        System.out.print("Enter Fund Name : ");
+        sc.nextLine();
+        String fundName = sc.nextLine();
 
-        System.out.print("Enter Fund Name you want to search: ");
+        MutualFund fund =
+                mutualFundDBService.getFundByName(fundName);
 
-
-        String fund = sc.nextLine();
-
-        try{
-            if(schemes.containsKey(fund)){
-                System.out.println("Minium Net value for the fund: ");
-                System.out.print(schemes.get(fund));
-
-
-            }else{
-                throw new MutualFundNotFoundException("Entered fund is not available , please enter current fund name");
-            }
-        } catch(Exception e){
-            System.out.println(e.getMessage());
+        if (fund == null) {
+            System.out.println("Fund not found.");
+            return;
         }
 
-    }
-    private Map<String,Integer> getSchemeMap(int category){
-
-        switch(category){
-
-            case 1:
-                return debtSchemes;
-
-            case 2:
-                return equitySchemes;
-
-            case 3:
-                return hybridSchemes;
-
-            default:
-                return null;
-        }
+        System.out.println(fund);
 
     }
+
     // ========================
 // SEARCH FUND
 // ========================
@@ -458,7 +442,7 @@ public class MutualFundService {
             return null;
         }
 
-        return fundsMap.get(fundName);
+        return mutualFundDBService.getFundByName(fundName);
     }
 
     // ========================
@@ -468,135 +452,48 @@ public class MutualFundService {
     public void deleteFund() {
 
         System.out.print("Enter Fund Name : ");
-
         sc.nextLine();
-
         String fundName = sc.nextLine();
 
-        if (fundsMap.remove(fundName) != null) {
+        MutualFund fund =
+                mutualFundDBService.getFundByName(fundName);
 
-            System.out.println("Fund Deleted Successfully.");
-        }
-
-        else {
-
+        if (fund == null) {
             System.out.println("Fund Not Found.");
+            return;
         }
+
+        mutualFundDBService.deleteFund(fund.getFundId());
+
+        System.out.println("Fund Deleted Successfully.");
 
     }
     public void viewAllFunds() {
-
-        System.out.println("\n========== ALL MUTUAL FUNDS ==========");
-
-        System.out.println("\n----- DEBT FUNDS -----");
-
-        if (debtSchemes.isEmpty()) {
-
-            System.out.println("No Debt Funds Available.");
-
-        } else {
-
-            debtSchemes.forEach((name, amount) ->
-                    System.out.println(name +
-                            " (Minimum Investment $" + amount + ")"));
-        }
-
-        System.out.println("\n----- EQUITY FUNDS -----");
-
-        if (equitySchemes.isEmpty()) {
-
-            System.out.println("No Equity Funds Available.");
-
-        } else {
-
-            equitySchemes.forEach((name, amount) ->
-                    System.out.println(name +
-                            " (Minimum Investment $" + amount + ")"));
-        }
-
-        System.out.println("\n----- HYBRID FUNDS -----");
-
-        if (hybridSchemes.isEmpty()) {
-
-            System.out.println("No Hybrid Funds Available.");
-
-        } else {
-
-            hybridSchemes.forEach((name, amount) ->
-                    System.out.println(name +
-                            " (Minimum Investment $" + amount + ")"));
-        }
+        mutualFundDBService
+                .getAllFunds()
+                .forEach(System.out::println);
     }
 
-    public int getCurrentNav(String category,
-                             String fundName) {
+    public int getCurrentNav(
+            String category,
+            String fundName) throws MutualFundNotFoundException {
 
-        Map<String,Integer> schemes = switch (category) {
+        MutualFund fund =
+                mutualFundDBService
+                        .getFundByName(fundName);
 
-            case "Debt Fund" -> debtSchemes;
-
-            case "Equity Fund" -> equitySchemes;
-
-            case "Hybrid Fund" -> hybridSchemes;
-
-            default -> null;
-        };
-        try{
-            if(schemes == null || !schemes.containsKey(fundName)){
-
-                throw new MutualFundNotFoundException(
-                        "Fund not found");
-            }
-        } catch (Exception e){
-            System.out.println(e.getMessage());
+        if (fund == null) {
+            throw new MutualFundNotFoundException("Fund Not Found");
         }
 
-
-
-        return schemes.get(fundName);
+        return (int) fund.getNav();
     }
-    public Map<String, MutualFund> getFundsMap() {
-        return fundsMap;
-    }
-    public List<MutualFund> getAllFunds() {
-
-        List<MutualFund> funds = new ArrayList<>();
-
-        debtSchemes.forEach((name, nav) -> {
-
-            DebtFund fund = new DebtFund();
-            fund.setFundName(name);
-            fund.setFundCategory("Debt Fund");
-            fund.setNav(nav);
-            fund.setRiskLevel("Low");
-
-            funds.add(fund);
-        });
-
-        equitySchemes.forEach((name, nav) -> {
-
-            EquityFund fund = new EquityFund();
-            fund.setFundName(name);
-            fund.setFundCategory("Equity Fund");
-            fund.setNav(nav);
-            fund.setRiskLevel("High");
-
-            funds.add(fund);
-        });
-
-        hybridSchemes.forEach((name, nav) -> {
-
-            HybridFund fund = new HybridFund();
-            fund.setFundName(name);
-            fund.setFundCategory("Hybrid Fund");
-            fund.setNav(nav);
-            fund.setRiskLevel("Medium");
-
-            funds.add(fund);
-        });
-
-        return funds;
-    }
+ //   public Map<String, MutualFund> getFundsMap() {
+//        return fundsMap;
+//    }
+ public List<MutualFund> getAllFunds() {
+     return mutualFundDBService.getAllFunds();
+ }
 
 
 }

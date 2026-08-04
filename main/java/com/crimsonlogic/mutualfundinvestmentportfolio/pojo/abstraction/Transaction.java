@@ -1,13 +1,32 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction;
 
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor;
+
 import java.time.LocalDateTime;
 
 public abstract class Transaction {
+    public Investor getInvestor() {
+        return investor;
+    }
+
+    public void setInvestor(Investor investor) {
+        this.investor = investor;
+    }
+
+    public MutualFund getMutualFund() {
+        return mutualFund;
+    }
+
+    public void setMutualFund(MutualFund mutualFund) {
+        this.mutualFund = mutualFund;
+    }
 
     private String transactionId;
     private double amount;
     private LocalDateTime transactionDateTime;
+    private Investor investor;
 
+    private MutualFund mutualFund;
     private String transactionStatus;
 
     private String transactionType;
@@ -68,7 +87,9 @@ public abstract class Transaction {
     @Override
     public String toString() {
         return "Transaction{" +
-                "transactionId=" + transactionId +
+                "transactionId='" + transactionId + '\'' +
+                ", investor=" + (investor != null ? investor.getUserId() : null) +
+                ", mutualFund=" + (mutualFund != null ? mutualFund.getFundId() : null) +
                 ", amount=" + amount +
                 ", transactionDateTime=" + transactionDateTime +
                 ", transactionStatus='" + transactionStatus + '\'' +
