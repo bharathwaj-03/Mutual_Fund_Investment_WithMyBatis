@@ -348,3 +348,5 @@ VALUES
 );
 
 https://chatgpt.com/share/6a6f91ce-8170-83ee-b176-f75b9b60d977
+https://chatgpt.com/s/t_6a714a45266c81918d7f7a6c8b1cdf50
+https://app.notion.com/p/Save-Yourself-from-Static-Blocks-344c17b54714801c90eff5723dc12a27
