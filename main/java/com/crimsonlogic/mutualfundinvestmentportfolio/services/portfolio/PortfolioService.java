@@ -55,6 +55,7 @@ public class PortfolioService {
         );
 
         portfolioDBService.insertPortfolio(portfolio);
+        System.out.println("Portfolio created successfully.");
     }
 
     public void updatePortfolio(String investorId,

@@ -2,150 +2,312 @@ package com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices;
 
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.MutualFund;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class MutualFundStreamService {
 
+    // =========================================================
+    // 1. FILTER FUNDS BY CATEGORY
+    // =========================================================
 
-    // 1. Filter by Category
+    // =========================================================
+// 1. FILTER FUNDS BY CATEGORY
+// =========================================================
 
-    public List<MutualFund> filterFundsByCategory(
+    public void filterFundsByCategory(
             List<MutualFund> funds,
             String category) {
 
-        return funds.stream()
-                .filter(fund ->
-                        fund.getFundCategory()
-                                .equalsIgnoreCase(category))
-                .toList();
+        System.out.println(
+                "\n===== FUNDS BY CATEGORY =====");
+
+        if (funds == null || funds.isEmpty()) {
+            System.out.println("No funds available.");
+            return;
+        }
+
+        if (category == null || category.trim().isEmpty()) {
+            System.out.println("Invalid category.");
+            return;
+        }
+
+        String searchCategory = category.trim();
+
+        List<MutualFund> result =
+                funds.stream()
+                        .filter(fund ->
+                                fund.getFundCategory() != null
+                                        &&
+                                        fund.getFundCategory()
+                                                .trim()
+                                                .equalsIgnoreCase(searchCategory))
+                        .toList();
+
+        if (result.isEmpty()) {
+
+            System.out.println(
+                    "No funds found for category: "
+                            + searchCategory);
+
+            return;
+        }
+
+        result.forEach(fund -> {
+
+            System.out.println(
+                    "Fund ID  : "
+                            + fund.getFundId());
+
+            System.out.println(
+                    "Name     : "
+                            + fund.getFundName());
+
+            System.out.println(
+                    "Category : "
+                            + fund.getFundCategory());
+
+            System.out.println(
+                    "NAV      : ₹"
+                            + String.format(
+                            "%.2f",
+                            fund.getNav()));
+
+            System.out.println("--------------------------------");
+        });
     }
 
 
-    // 2. High Risk Funds
+    // =========================================================
+    // 2. HIGH RISK FUNDS
+    // =========================================================
 
-    public List<MutualFund> getHighRiskFunds(
+    public void getHighRiskFunds(
             List<MutualFund> funds) {
 
-        return funds.stream()
-                .filter(fund ->
-                        "HIGH".equalsIgnoreCase(
-                                fund.getRiskLevel()))
-                .toList();
+        System.out.println(
+                "\n===== HIGH RISK FUNDS =====");
+
+        List<MutualFund> result =
+                funds.stream()
+                        .filter(fund ->
+                                "HIGH".equalsIgnoreCase(
+                                        fund.getRiskLevel()))
+                        .toList();
+
+        if (result.isEmpty()) {
+            System.out.println("No high risk funds found.");
+            return;
+        }
+
+        result.forEach(fund ->
+                System.out.println(
+                        fund.getFundName()
+                                + " | Risk : "
+                                + fund.getRiskLevel()
+                                + " | NAV : ₹"
+                                + fund.getNav()));
     }
 
 
-    // 3. Sort Funds by NAV
+    // =========================================================
+    // 3. SORT FUNDS BY NAV
+    // =========================================================
 
-    public List<MutualFund> sortFundsByNAV(
+    public void sortFundsByNAV(
             List<MutualFund> funds) {
 
-        return funds.stream()
+        System.out.println(
+                "\n===== FUNDS SORTED BY NAV =====");
+
+        funds.stream()
                 .sorted(
-                        java.util.Comparator
-                                .comparingDouble(
-                                        MutualFund::getNav))
-                .toList();
+                        Comparator.comparingDouble(
+                                MutualFund::getNav))
+                .forEach(fund ->
+                        System.out.println(
+                                fund.getFundName()
+                                        + " | NAV : ₹"
+                                        + fund.getNav()));
     }
 
 
-    // 4. Top 5 Funds
+    // =========================================================
+    // 4. TOP 5 PERFORMING FUNDS
+    // =========================================================
 
-    public List<MutualFund> getTop5PerformingFunds(
+    public void getTop5PerformingFunds(
             List<MutualFund> funds) {
 
-        return funds.stream()
+        System.out.println(
+                "\n===== TOP 5 PERFORMING FUNDS =====");
+
+        funds.stream()
                 .sorted(
-                        java.util.Comparator
-                                .comparingDouble(
+                        Comparator.comparingDouble(
                                         MutualFund::getNav)
                                 .reversed())
                 .limit(5)
-                .toList();
+                .forEach(fund ->
+                        System.out.println(
+                                fund.getFundName()
+                                        + " | NAV : ₹"
+                                        + fund.getNav()));
     }
 
 
-    // 5. Lowest NAV Fund
+    // =========================================================
+    // 5. LOWEST NAV FUND
+    // =========================================================
 
-    public Optional<MutualFund>
-    getLowestPerformingFund(
+    public void getLowestPerformingFund(
             List<MutualFund> funds) {
 
-        return funds.stream()
+        System.out.println(
+                "\n===== LOWEST NAV FUND =====");
+
+        funds.stream()
                 .min(
-                        java.util.Comparator
-                                .comparingDouble(
-                                        MutualFund::getNav));
-    }
+                        Comparator.comparingDouble(
+                                MutualFund::getNav))
+                .ifPresentOrElse(
 
+                        fund -> System.out.println(
+                                "Fund : "
+                                        + fund.getFundName()
+                                        + "\nNAV  : ₹"
+                                        + fund.getNav()),
 
-    // 6. Highest NAV Fund
-
-    public Optional<MutualFund>
-    getHighestNAVFund(
-            List<MutualFund> funds) {
-
-        return funds.stream()
-                .max(
-                        java.util.Comparator
-                                .comparingDouble(
-                                        MutualFund::getNav));
-    }
-
-
-    // 7. Group by Category
-
-    public Map<String, List<MutualFund>>
-    groupFundsByCategory(
-            List<MutualFund> funds) {
-
-        return funds.stream()
-                .collect(
-                        Collectors.groupingBy(
-                                MutualFund::getFundCategory
-                        )
+                        () -> System.out.println(
+                                "No funds available.")
                 );
     }
 
 
-    // 8. Distinct Categories
+    // =========================================================
+    // 6. HIGHEST NAV FUND
+    // =========================================================
 
-    public List<String>
-    getDistinctCategories(
+    public void getHighestNAVFund(
             List<MutualFund> funds) {
 
-        return funds.stream()
+        System.out.println(
+                "\n===== HIGHEST NAV FUND =====");
+
+        funds.stream()
+                .max(
+                        Comparator.comparingDouble(
+                                MutualFund::getNav))
+                .ifPresentOrElse(
+
+                        fund -> System.out.println(
+                                "Fund : "
+                                        + fund.getFundName()
+                                        + "\nNAV  : ₹"
+                                        + fund.getNav()),
+
+                        () -> System.out.println(
+                                "No funds available.")
+                );
+    }
+
+
+    // =========================================================
+    // 7. GROUP BY CATEGORY
+    // =========================================================
+
+    public void groupFundsByCategory(
+            List<MutualFund> funds) {
+
+        System.out.println(
+                "\n===== FUNDS GROUPED BY CATEGORY =====");
+
+        Map<String, List<MutualFund>> grouped =
+                funds.stream()
+                        .collect(
+                                Collectors.groupingBy(
+                                        MutualFund::getFundCategory));
+
+        grouped.forEach((category, list) -> {
+
+            System.out.println(
+                    "\nCategory : " + category);
+
+            list.forEach(fund ->
+                    System.out.println(
+                            "  - "
+                                    + fund.getFundName()
+                                    + " | NAV : ₹"
+                                    + fund.getNav()));
+        });
+    }
+
+
+    // =========================================================
+    // 8. DISTINCT CATEGORIES
+    // =========================================================
+
+    public void getDistinctCategories(
+            List<MutualFund> funds) {
+
+        System.out.println(
+                "\n===== DISTINCT FUND CATEGORIES =====");
+
+        funds.stream()
                 .map(MutualFund::getFundCategory)
                 .distinct()
-                .toList();
+                .forEach(System.out::println);
     }
 
 
-    // 9. Join Fund Names
+    // =========================================================
+    // 9. JOIN FUND NAMES
+    // =========================================================
 
-    public String joinFundNames(
+    public void joinFundNames(
             List<MutualFund> funds) {
 
-        return funds.stream()
-                .map(MutualFund::getFundName)
-                .collect(
-                        Collectors.joining(", ")
-                );
+        String result =
+                funds.stream()
+                        .map(MutualFund::getFundName)
+                        .collect(
+                                Collectors.joining(", "));
+
+        System.out.println(
+                "\n===== ALL FUND NAMES =====");
+
+        System.out.println(result);
     }
 
 
-    // 10. Immutable Fund List
+    // =========================================================
+    // 10. IMMUTABLE FUND LIST
+    // =========================================================
 
-    public List<MutualFund>
-    getImmutableFundList(
+    public void getImmutableFundList(
             List<MutualFund> funds) {
 
-        return funds.stream()
-                .collect(
-                        Collectors.toUnmodifiableList());
+        List<MutualFund> immutableFunds =
+                funds.stream()
+                        .collect(
+                                Collectors.toUnmodifiableList());
+
+        System.out.println(
+                "\n===== IMMUTABLE FUND LIST =====");
+
+        immutableFunds.forEach(fund ->
+                System.out.println(
+                        fund.getFundName()
+                                + " | NAV : ₹"
+                                + fund.getNav()));
     }
+
+
+    // =========================================================
+    // 11. SORT BY NAME USING COMPARATOR
+    // =========================================================
 
     public void displayFundsSortedByNameComparator(
             List<MutualFund> funds) {
@@ -162,6 +324,11 @@ public class MutualFundStreamService {
                         System.out.println(
                                 f.getFundName()));
     }
+
+
+    // =========================================================
+    // 12. SORT USING COMPARABLE
+    // =========================================================
 
     public void displayFundsSortedComparable(
             List<MutualFund> funds) {

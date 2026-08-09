@@ -91,7 +91,7 @@ public class AdminMenu {
 
             System.out.println("1. Mutual Fund Management");
             System.out.println("2. View Investors");
-            System.out.println("3. View Portfolios");
+//            System.out.println("3. View Portfolios");
             System.out.println("4. View Transactions");
             System.out.println("5. View Redemptions");
             System.out.println("6. Portfolio Performance");

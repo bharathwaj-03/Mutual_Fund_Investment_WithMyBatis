@@ -53,7 +53,7 @@
         <discriminator javaType="String"
                        column="transaction_type">
 
-            <case value="PURCHASE"
+            <case value="BUY"
                   resultMap="purchaseTransactionResult"/>
 
             <case value="SIP"

@@ -1,8 +1,10 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.payment;
 
-import com.crimsonlogic.mutualfundinvestmentportfolio.exception.StringValidationException;
+
+import com.crimsonlogic.mutualfundinvestmentportfolio.exception.UserDataValidationException;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.interfaces.Payable;
-import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.interfaces.StringValidation;
+
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.interfaces.UserDataValidation;
 
 import java.util.Objects;
 
@@ -18,14 +20,14 @@ public class UpiPayment implements Payable {
         this.upiId = upiId;
     }
 
-    public StringValidation upiValidate = (String str) -> {
+    public UserDataValidation upiValidate = (String str) -> {
 
         boolean isValid =
                 str.matches("^[a-zA-Z0-9._]{3,}@[a-zA-Z]{2,20}$");
 
         if (!isValid) {
 
-            throw new StringValidationException(
+            throw new UserDataValidationException(
                     "Please enter a valid UPI ID. Ex: bharath@okaxis");
         }
 
@@ -45,7 +47,7 @@ public class UpiPayment implements Payable {
     }
 
     public void setUpiId(String upiId)
-            throws StringValidationException {
+            throws UserDataValidationException {
 
         this.upiId =
                 upiValidate.validate(upiId);

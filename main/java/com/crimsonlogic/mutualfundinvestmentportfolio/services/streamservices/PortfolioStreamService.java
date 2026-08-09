@@ -3,19 +3,28 @@ package com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Holding;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Portfolio;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class PortfolioStreamService {
 
-
-    // Total AUM
+    // =========================================================
+    // 1. TOTAL AUM
+    // =========================================================
 
     public void calculateTotalAUM(
             List<Portfolio> portfolios,
             List<Holding> holdings) {
+
+        if (holdings == null || holdings.isEmpty()) {
+
+            System.out.println(
+                    "\nNo portfolio holdings available.");
+
+            return;
+        }
 
         double totalAUM =
                 holdings.stream()
@@ -29,84 +38,133 @@ public class PortfolioStreamService {
 
         System.out.println(
                 "Total AUM : ₹"
-                        + String.format("%.2f", totalAUM));
+                        + String.format(
+                        "%.2f",
+                        totalAUM));
     }
 
 
-    // Average Portfolio Return
+    // =========================================================
+    // 2. AVERAGE PORTFOLIO RETURN
+    // =========================================================
 
-    public double calculateAveragePortfolioReturn(
+    public void displayAveragePortfolioReturn(
             List<Portfolio> portfolios) {
 
-        return portfolios.stream()
-                .mapToDouble(portfolio -> {
+        if (portfolios == null || portfolios.isEmpty()) {
 
-                    double currentValue =
-                            portfolio.getHoldings()
-                                    .stream()
-                                    .mapToDouble(holding ->
-                                            holding.getUnitsOwned()
-                                                    * holding.getMutualFund()
-                                                    .getNav())
-                                    .sum();
+            System.out.println(
+                    "\nNo portfolios available.");
 
-                    double investedAmount =
-                            portfolio.getHoldings()
-                                    .stream()
-                                    .mapToDouble(
-                                            Holding::getInvestedAmount)
-                                    .sum();
+            return;
+        }
 
-                    return currentValue - investedAmount;
+        double averageReturn =
+                portfolios.stream()
+                        .mapToDouble(portfolio -> {
 
-                })
-                .average()
-                .orElse(0.0);
+                            double currentValue =
+                                    portfolio.getHoldings()
+                                            .stream()
+                                            .mapToDouble(holding ->
+                                                    holding.getUnitsOwned()
+                                                            * holding.getMutualFund()
+                                                            .getNav())
+                                            .sum();
+
+                            double investedAmount =
+                                    portfolio.getHoldings()
+                                            .stream()
+                                            .mapToDouble(
+                                                    Holding::getInvestedAmount)
+                                            .sum();
+
+                            return currentValue - investedAmount;
+                        })
+                        .average()
+                        .orElse(0.0);
+
+        System.out.println(
+                "\n===== AVERAGE PORTFOLIO RETURN =====");
+
+        System.out.println(
+                "Average Portfolio Return : ₹"
+                        + String.format(
+                        "%.2f",
+                        averageReturn));
     }
 
 
-    // Count Holdings
+    // =========================================================
+    // 3. COUNT HOLDINGS PER PORTFOLIO
+    // =========================================================
 
-    public Map<String, Long>
-    countHoldingsPerPortfolio(
+    public void displayCountHoldingsPerPortfolio(
             List<Portfolio> portfolios) {
 
-        return portfolios.stream()
-                .collect(
-                        Collectors.toMap(
-                                Portfolio::getPortfolioId,
-                                portfolio ->
-                                        (long) portfolio
-                                                .getHoldings()
-                                                .size()
-                        )
-                );
+        if (portfolios == null || portfolios.isEmpty()) {
+
+            System.out.println(
+                    "\nNo portfolios available.");
+
+            return;
+        }
+
+        System.out.println(
+                "\n===== HOLDINGS PER PORTFOLIO =====");
+
+        portfolios.stream()
+                .forEach(portfolio -> {
+
+                    System.out.println(
+                            "Portfolio ID : "
+                                    + portfolio.getPortfolioId());
+
+                    System.out.println(
+                            "Number of Holdings : "
+                                    + portfolio.getHoldings().size());
+
+                    System.out.println(
+                            "--------------------------------");
+                });
     }
 
 
-    // Highest Portfolio Value
+    // =========================================================
+    // 4. HIGHEST PORTFOLIO VALUE
+    // =========================================================
 
     public void getHighestPortfolioValue(
             List<Portfolio> portfolios,
             List<Holding> holdings) {
 
+        if (holdings == null || holdings.isEmpty()) {
+
+            System.out.println(
+                    "\nNo portfolio holdings available.");
+
+            return;
+        }
+
         Map<String, Double> portfolioValues =
                 holdings.stream()
-                        .collect(Collectors.groupingBy(
-                                h -> h.getPortfolio()
-                                        .getPortfolioId(),
+                        .collect(
+                                Collectors.groupingBy(
+                                        h -> h.getPortfolio()
+                                                .getPortfolioId(),
 
-                                Collectors.summingDouble(
-                                        h -> h.getUnitsOwned()
-                                                * h.getMutualFund()
-                                                .getNav()
+                                        Collectors.summingDouble(
+                                                h -> h.getUnitsOwned()
+                                                        * h.getMutualFund()
+                                                        .getNav()
+                                        )
                                 )
-                        ));
+                        );
 
         if (portfolioValues.isEmpty()) {
 
             System.out.println(
-                    "No portfolio holdings available.");
+                    "\nNo portfolio holdings available.");
 
             return;
         }
@@ -114,7 +172,9 @@ public class PortfolioStreamService {
         Map.Entry<String, Double> highest =
                 portfolioValues.entrySet()
                         .stream()
-                        .max(Map.Entry.comparingByValue())
+                        .max(
+                                Map.Entry.comparingByValue()
+                        )
                         .orElse(null);
 
         System.out.println(
@@ -132,74 +192,171 @@ public class PortfolioStreamService {
     }
 
 
+    // =========================================================
+    // 5. INACTIVE PORTFOLIOS
+    // =========================================================
 
-
-    // Inactive Portfolios
-
-    public List<Portfolio>
-    getInactivePortfolios(
+    public void displayInactivePortfolios(
             List<Portfolio> portfolios) {
 
-        return portfolios.stream()
-                .filter(portfolio ->
-                        portfolio.getLastActivityDate()
-                                .isBefore(
-                                        java.time.LocalDate.now()
-                                                .minusMonths(6)))
-                .toList();
+        if (portfolios == null || portfolios.isEmpty()) {
+
+            System.out.println(
+                    "\nNo portfolios available.");
+
+            return;
+        }
+
+        List<Portfolio> inactivePortfolios =
+                portfolios.stream()
+                        .filter(portfolio ->
+                                portfolio.getLastActivityDate()
+                                        .isBefore(
+                                                LocalDate.now()
+                                                        .minusMonths(6)))
+                        .toList();
+
+        System.out.println(
+                "\n===== INACTIVE PORTFOLIOS =====");
+
+        if (inactivePortfolios.isEmpty()) {
+
+            System.out.println(
+                    "No inactive portfolios found.");
+
+            return;
+        }
+
+        inactivePortfolios.forEach(portfolio -> {
+
+            System.out.println(
+                    "Portfolio ID : "
+                            + portfolio.getPortfolioId());
+
+            System.out.println(
+                    "Last Activity Date : "
+                            + portfolio.getLastActivityDate());
+
+            System.out.println(
+                    "--------------------------------");
+        });
     }
 
 
-    // Profit / Loss Partition
+    // =========================================================
+    // 6. PROFIT / LOSS PARTITION
+    // =========================================================
 
-    public Map<Boolean, List<Portfolio>>
-    partitionProfitLossPortfolios(
+    public void displayProfitLossPortfolios(
             List<Portfolio> portfolios) {
 
-        return portfolios.stream()
-                .collect(
-                        Collectors.partitioningBy(
-                                portfolio -> {
+        if (portfolios == null || portfolios.isEmpty()) {
 
-                                    double currentValue =
-                                            portfolio.getHoldings()
-                                                    .stream()
-                                                    .mapToDouble(
-                                                            holding ->
-                                                                    holding.getUnitsOwned()
-                                                                            * holding.getMutualFund()
-                                                                            .getNav())
-                                                    .sum();
+            System.out.println(
+                    "\nNo portfolios available.");
 
-                                    double invested =
-                                            portfolio.getHoldings()
-                                                    .stream()
-                                                    .mapToDouble(
-                                                            Holding::getInvestedAmount)
-                                                    .sum();
+            return;
+        }
 
-                                    return currentValue > invested;
-                                }
-                        )
-                );
+        Map<Boolean, List<Portfolio>> result =
+                portfolios.stream()
+                        .collect(
+                                Collectors.partitioningBy(
+                                        portfolio -> {
+
+                                            double currentValue =
+                                                    portfolio.getHoldings()
+                                                            .stream()
+                                                            .mapToDouble(
+                                                                    holding ->
+                                                                            holding.getUnitsOwned()
+                                                                                    * holding.getMutualFund()
+                                                                                    .getNav())
+                                                            .sum();
+
+                                            double invested =
+                                                    portfolio.getHoldings()
+                                                            .stream()
+                                                            .mapToDouble(
+                                                                    Holding::getInvestedAmount)
+                                                            .sum();
+
+                                            return currentValue > invested;
+                                        }
+                                )
+                        );
+
+        System.out.println(
+                "\n===== PROFIT PORTFOLIOS =====");
+
+        List<Portfolio> profitPortfolios =
+                result.get(true);
+
+        if (profitPortfolios.isEmpty()) {
+
+            System.out.println(
+                    "No portfolios currently in profit.");
+
+        } else {
+
+            profitPortfolios.forEach(portfolio ->
+                    System.out.println(
+                            "Portfolio ID : "
+                                    + portfolio.getPortfolioId()));
+        }
+
+
+        System.out.println(
+                "\n===== LOSS / NO PROFIT PORTFOLIOS =====");
+
+        List<Portfolio> lossPortfolios =
+                result.get(false);
+
+        if (lossPortfolios.isEmpty()) {
+
+            System.out.println(
+                    "No portfolios currently in loss.");
+
+        } else {
+
+            lossPortfolios.forEach(portfolio ->
+                    System.out.println(
+                            "Portfolio ID : "
+                                    + portfolio.getPortfolioId()));
+        }
     }
+
+
+    // =========================================================
+    // 7. PORTFOLIOS SORTED BY VALUE
+    // =========================================================
 
     public void displayPortfoliosSortedByValue(
             List<Portfolio> portfolios,
             List<Holding> holdings) {
 
+        if (holdings == null || holdings.isEmpty()) {
+
+            System.out.println(
+                    "\nNo portfolio holdings available.");
+
+            return;
+        }
+
         Map<String, Double> portfolioValues =
                 holdings.stream()
-                        .collect(Collectors.groupingBy(
-                                h -> h.getPortfolio()
-                                        .getPortfolioId(),
+                        .collect(
+                                Collectors.groupingBy(
+                                        h -> h.getPortfolio()
+                                                .getPortfolioId(),
 
-                                Collectors.summingDouble(
-                                        h -> h.getUnitsOwned()
-                                                * h.getMutualFund()
-                                                .getNav()
+                                        Collectors.summingDouble(
+                                                h -> h.getUnitsOwned()
+                                                        * h.getMutualFund()
+                                                        .getNav()
+                                        )
                                 )
-                        ));
+                        );
 
         System.out.println(
                 "\n===== PORTFOLIOS SORTED BY VALUE =====");

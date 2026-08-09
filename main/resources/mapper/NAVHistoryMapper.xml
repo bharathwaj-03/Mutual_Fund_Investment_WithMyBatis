@@ -1,10 +1,48 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.crimsonlogic.mutualfundinvestmentportfolio.mapper.NAVHistoryMapper">
+
+
+    <!-- ===================================================== -->
+    <!-- NAV HISTORY RESULT MAP -->
+    <!-- ===================================================== -->
+
+    <resultMap id="navHistoryResult"
+               type="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.nav.NAVHistory">
+
+        <id property="historyId"
+            column="history_id"/>
+
+        <result property="oldNav"
+                column="old_nav"/>
+
+        <result property="newNav"
+                column="new_nav"/>
+
+        <result property="changeDate"
+                column="change_date"/>
+
+        <result property="changedBy"
+                column="changed_by"/>
+
+
+        <!-- Load MutualFund using fund_id -->
+
+        <association property="mutualFund"
+                     javaType="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.MutualFund"
+                     select="com.crimsonlogic.mutualfundinvestmentportfolio.mapper.MutualFundMapper.getFundById"
+                     column="fund_id"/>
+
+    </resultMap>
+
+
+    <!-- ===================================================== -->
+    <!-- INSERT NAV HISTORY -->
+    <!-- ===================================================== -->
 
     <insert id="insertNAVHistory">
 
@@ -17,6 +55,7 @@
         change_date,
         changed_by
         )
+
         VALUES
         (
         #{historyId},
@@ -29,20 +68,51 @@
 
     </insert>
 
-<select id="getNAVHistoryByFund"
-        resultType="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.nav.NAVHistory">
 
-SELECT
-history_id AS historyId,
-fund_id AS fundId,
-old_nav AS oldNav,
-new_nav AS newNav,
-change_date AS changeDate,
-changed_by AS changedBy
-FROM nav_history
-WHERE fund_id = #{fundId}
-ORDER BY change_date DESC
+    <!-- ===================================================== -->
+    <!-- GET ALL NAV HISTORY -->
+    <!-- ===================================================== -->
 
-</select>
+    <select id="getAllNAVHistory"
+            resultMap="navHistoryResult">
+
+        SELECT
+        history_id,
+        fund_id,
+        old_nav,
+        new_nav,
+        change_date,
+        changed_by
+
+        FROM nav_history
+
+        ORDER BY change_date DESC
+
+    </select>
+
+
+    <!-- ===================================================== -->
+    <!-- GET NAV HISTORY BY FUND ID -->
+    <!-- ===================================================== -->
+
+    <select id="getNAVHistoryByFundId"
+            resultMap="navHistoryResult">
+
+        SELECT
+        history_id,
+        fund_id,
+        old_nav,
+        new_nav,
+        change_date,
+        changed_by
+
+        FROM nav_history
+
+        WHERE fund_id = #{fundId}
+
+        ORDER BY change_date DESC
+
+    </select>
+
 
 </mapper>

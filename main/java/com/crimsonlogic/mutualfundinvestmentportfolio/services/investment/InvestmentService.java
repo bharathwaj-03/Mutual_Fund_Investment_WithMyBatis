@@ -3,11 +3,9 @@ package com.crimsonlogic.mutualfundinvestmentportfolio.services.investment;
 import com.crimsonlogic.mutualfundinvestmentportfolio.exception.InvalidDateException;
 import com.crimsonlogic.mutualfundinvestmentportfolio.exception.InvalidInvestmentException;
 import com.crimsonlogic.mutualfundinvestmentportfolio.exception.MutualFundNotFoundException;
-import com.crimsonlogic.mutualfundinvestmentportfolio.exception.StringValidationException;
-import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.HoldingDBService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.InvestmentDBService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.MutualFundDBService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.PortfolioDBService;
+
+import com.crimsonlogic.mutualfundinvestmentportfolio.exception.UserDataValidationException;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.*;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.MutualFund;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.financeactivity.Investment;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.financeactivity.SIP;
@@ -54,6 +52,7 @@ public class InvestmentService {
 
     private final HoldingDBService holdingDBService =
             new HoldingDBService();
+    private final InvestorDBService investorDBService=new InvestorDBService();
 
     private final MutualFundDBService mutualFundDBService =
             new MutualFundDBService();
@@ -154,6 +153,10 @@ public class InvestmentService {
             case 5:
                 investmentYears=5;
                 investor.setRiskProfile("Low Risk Investor");
+                investorDBService.updateInvestorRiskProfile(
+                        investor.getUserId(),
+                        investor.getRiskProfile()
+                );
 
                 System.out.println(
                         "Low Risk Investor");
@@ -163,6 +166,10 @@ public class InvestmentService {
             case 10:
                 investmentYears = 10;
                 investor.setRiskProfile("Medium Risk Investor");
+                investorDBService.updateInvestorRiskProfile(
+                        investor.getUserId(),
+                        investor.getRiskProfile()
+                );
                 System.out.println(
                         "Medium Risk Investor");
 
@@ -171,6 +178,10 @@ public class InvestmentService {
             case 15:
                 investmentYears = 15;
                 investor.setRiskProfile("High Risk Investor");
+                investorDBService.updateInvestorRiskProfile(
+                        investor.getUserId(),
+                        investor.getRiskProfile()
+                );
                 System.out.println(
                         "High Risk Investor");
 
@@ -205,6 +216,7 @@ public class InvestmentService {
         // Step 1 : Choose Mutual Fund
         MutualFund mutualFund =
                 mutualFundService.chooseMutualFund(recommendedCategory);
+
 
         try{
             if (mutualFund == null) {
@@ -244,6 +256,21 @@ public class InvestmentService {
 
             return;
         }
+        if (amount > 1000000) {
+
+            try{
+                throw new InvalidInvestmentException("Maximum Investment Amount is $1000000"
+                        +"Please enter valid amount");
+            } catch(Exception e){
+                System.out.println(e.getMessage());
+            }
+
+
+
+
+
+            return;
+        }
 
         // Step 3 : Select Payment Method
         if (!processPayment(amount)) {
@@ -263,9 +290,16 @@ public class InvestmentService {
                 investment);
 
         BuyTransaction transaction =
-                createBuyTransaction(amount);
+                createBuyTransaction(amount,investor,mutualFund);
 
         transaction.executeTransaction();
+
+        System.out.println("BEFORE TRANSACTION SERVICE inside investment service:");
+        System.out.println("Investor = " +
+                transaction.getInvestor().getUserId());
+
+        System.out.println("Fund = " +
+                transaction.getMutualFund().getFundId());
 
         transactionService.addTransaction(transaction);
 
@@ -309,7 +343,7 @@ public class InvestmentService {
     }
 
     private BuyTransaction createBuyTransaction(
-            double amount){
+            double amount,Investor investor,MutualFund mutualFund){
 
         BuyTransaction transaction =
                 new BuyTransaction();
@@ -322,12 +356,17 @@ public class InvestmentService {
         transaction.setTransactionDateTime(
                 DateUtil.getCurrentDateTime()
         );
+        transaction.setInvestor(investor);
+        transaction.setMutualFund(mutualFund);
+
 
         transaction.setTransactionStatus(
                 "SUCCESS");
 
         transaction.setTransactionType(
                 "BUY");
+
+
 
         return transaction;
 
@@ -380,7 +419,7 @@ public class InvestmentService {
 
                     }
 
-                    catch (StringValidationException e) {
+                    catch (UserDataValidationException e) {
 
                         System.out.println(
                                 "Error: " + e.getMessage());
@@ -546,12 +585,28 @@ public class InvestmentService {
         if (monthlyAmount <
                 mutualFund.getMinimumInvestment()) {
 
-            System.out.println(
-                    "Minimum Investment Amount is ₹"
-                            + mutualFund.getMinimumInvestment());
+            try{
+                throw new InvalidInvestmentException("Minimum Investment Amount is ₹"
+                        + mutualFund.getMinimumInvestment()+"Please enter valid amount");
+            } catch(Exception e){
+                System.out.println(e.getMessage());
+            }
 
             return;
         }
+        if (monthlyAmount >
+                100000) {
+
+            try{
+                throw new InvalidInvestmentException("Monthly maximum Investment Amount is $100000"
+                        + "Please enter valid amount");
+            } catch(Exception e){
+                System.out.println(e.getMessage());
+            }
+
+            return;
+        }
+
 
 
         // =====================================================
@@ -631,7 +686,8 @@ public class InvestmentService {
                         investor,
                         mutualFund,
                         monthlyAmount,
-                        startDate);
+                        startDate,
+                        investmentYears);
 
 
         System.out.println("Portfolio details");
@@ -662,7 +718,7 @@ public class InvestmentService {
         System.out.println(
                 "\nSIP Created Successfully.");
 
-        System.out.println(sip);
+//        System.out.println(sip);
 
 
     }

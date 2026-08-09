@@ -30,4 +30,8 @@ public interface InvestorMapper {
             String userId);
     void updateInvestorPassword(Investor investor);
 
+    void updateInvestorRiskProfile(
+            @Param("userId") String userId,
+            @Param("riskProfile") String riskProfile);
+
 }

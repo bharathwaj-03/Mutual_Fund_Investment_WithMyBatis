@@ -1,12 +1,14 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.services.investor;
 
 import com.crimsonlogic.mutualfundinvestmentportfolio.exception.InvestorNotFoundException;
-import com.crimsonlogic.mutualfundinvestmentportfolio.exception.StringValidationException;
+
+import com.crimsonlogic.mutualfundinvestmentportfolio.exception.UserDataValidationException;
 import com.crimsonlogic.mutualfundinvestmentportfolio.mapper.InvestorMapper;
 import com.crimsonlogic.mutualfundinvestmentportfolio.mapper.UserMapper;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.financeactivity.Investment;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor;
-import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.interfaces.StringValidation;
+
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.interfaces.UserDataValidation;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.investment.InvestmentService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.portfolio.PortfolioService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.DateUtil;
@@ -66,34 +68,34 @@ public class InvestorService {
     }
 
     // ==================== Uses String Validation Functional Interface====================
-    public StringValidation nameValidate = (String str) -> {
+    public UserDataValidation nameValidate = (String str) -> {
         //  Name must not be empty or blank
         if (str == null || str.trim().isEmpty()) {
-            throw new StringValidationException("Please enter a valid name.");
+            throw new UserDataValidationException("Please enter a valid name.");
         }
         return str.toUpperCase();
     };
 
-    public StringValidation emailValid = (String str) -> {
+    public UserDataValidation emailValid = (String str) -> {
         boolean isValid = str.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
         if (!isValid) {
-            throw new StringValidationException("Please enter a valid email address. Ex:  name@company.com");
+            throw new UserDataValidationException("Please enter a valid email address. Ex:  name@company.com");
         }
         return str;
     };
 
-    public StringValidation phoneNum = (String str) -> {
-        boolean isValid = str.matches("^\\d{10}$");
+    public UserDataValidation phoneNum = (String str) -> {
+        boolean isValid = str.matches("^[6-9]\\d{9}$");
         if (!isValid) {
-            throw new StringValidationException("Please enter a valid 10-digit phone number.");
+            throw new UserDataValidationException("Please enter a valid 10-digit phone number.");
         }
         return str;
     };
 
-    public StringValidation panValidate = (String str) -> {
-        boolean isValid = str.matches("^[A-Z]{5}[0-9]{5}$");
+    public UserDataValidation panValidate = (String str) -> {
+        boolean isValid = str.matches("^[A-Z]{5}[0-9]{4}[A-Z]{1}$");
         if (!isValid) {
-            throw new StringValidationException("Please enter a valid PAN (5 letters IN CAPS followed by 5 digits).");
+            throw new UserDataValidationException("Please enter a valid PAN (5 letters IN CAPS followed by 5 digits).");
         }
         return str;
     };
@@ -118,7 +120,7 @@ public class InvestorService {
                 String name = nameValidate.validate(nameInput);
                 investor.setName(name);
                 break;
-            } catch (StringValidationException e) {
+            } catch (UserDataValidationException e) {
                 System.out.println("Error: " + e.getMessage());
             }
         }
@@ -146,7 +148,7 @@ public class InvestorService {
                 emailValid.validate(inputEmail);
                 investor.setEmail(inputEmail);
                 break;
-            } catch (StringValidationException e) {
+            } catch (UserDataValidationException e) {
                 System.out.println("Error: " + e.getMessage());
             }
         }
@@ -159,7 +161,7 @@ public class InvestorService {
                 phoneNum.validate(ph);
                 investor.setPhoneNumber(ph);
                 break;
-            } catch (StringValidationException e) {
+            } catch (UserDataValidationException e) {
                 System.out.println("Error: " + e.getMessage());
             }
         }
@@ -172,7 +174,7 @@ public class InvestorService {
                 panValidate.validate(pan);
                 investor.setPanNumber(pan);
                 break;
-            } catch (StringValidationException e) {
+            } catch (UserDataValidationException e) {
                 System.out.println("Error: " + e.getMessage());
             }
         }
@@ -224,17 +226,31 @@ public class InvestorService {
         // 1. Insert nominee FIRST
         nomineeDBService.insertNominee(nominee);
 
-// 2. Insert parent user
+// 2. Insert parent userN
         userDBService.insertUser(investor);
 
 // 3. Insert investor child row
         investorDBService.insertInvestor(investor);
 
-        System.out.println("\nInvestor Registered Successfully.");
-        System.out.println(investor);
+        System.out.println("\n======================================");
+        System.out.println("     INVESTOR REGISTRATION SUCCESS");
+        System.out.println("======================================");
+
+        System.out.println("Investor ID : " + investor.getUserId());
+        System.out.println("Name        : " + investor.getName());
+        System.out.println("Email       : " + investor.getEmail());
+        System.out.println("Phone       : " + investor.getPhoneNumber());
+
+        System.out.println("\nPortfolio is being created...");
 
         portfolioService.createPortfolio(investor.getUserId());
+
+        System.out.println("\nRegistration completed successfully!");
+
         investmentService.startInvestment(investor);
+
+
+
     }
     // ==========================
     // EXISTING INVESTOR

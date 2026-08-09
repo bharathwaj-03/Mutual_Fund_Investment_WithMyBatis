@@ -8,6 +8,7 @@ import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.fund.E
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.fund.HybridFund;
 import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.NAVHistoryDBService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.nav.NAVHistory;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor;
 import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.IdGeneratorUtil;
 import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.DateUtil;
 import java.util.*;
@@ -34,6 +35,7 @@ public class MutualFundService {
             new LinkedHashMap<>();
 
     private final Scanner sc = new Scanner(System.in);
+    String riskProfile="";
 
     public MutualFundService() {
 
@@ -122,12 +124,18 @@ public class MutualFundService {
             switch (choice) {
 
                 case 1:
+                    riskProfile="HIGH";
+
                     return "Equity Fund";
 
                 case 2:
+                    riskProfile="LOW";
+
                     return "Debt Fund";
 
                 case 3:
+                    riskProfile="MEDIUM";
+
                     return "Hybrid Fund";
 
                 default:

@@ -11,9 +11,6 @@ public class PortfolioDBService {
 
     public void insertPortfolio(Portfolio portfolio) {
 
-        System.out.println(
-                "INSERTING PORTFOLIO: into DB " + portfolio
-        );
 
         try (SqlSession session = DBUtil.getSession()) {
 
@@ -22,9 +19,7 @@ public class PortfolioDBService {
 
             session.commit();
 
-            System.out.println(
-                    "PORTFOLIO COMMIT SUCCESS"
-            );
+
         }
     }
 

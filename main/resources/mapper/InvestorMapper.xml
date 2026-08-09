@@ -1,17 +1,20 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-
-
 <mapper namespace="com.crimsonlogic.mutualfundinvestmentportfolio.mapper.InvestorMapper">
 
+
+    <!-- ========================================================= -->
+    <!-- RESULT MAP -->
+    <!-- ========================================================= -->
 
     <resultMap id="investorResult"
                type="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor">
 
+        <!-- USER TABLE -->
         <id property="userId"
             column="user_id"/>
 
@@ -30,6 +33,9 @@
         <result property="userRole"
                 column="user_role"/>
 
+
+        <!-- INVESTOR TABLE -->
+
         <result property="panNumber"
                 column="pan_number"/>
 
@@ -42,6 +48,9 @@
         <result property="active"
                 column="active"/>
 
+
+        <!-- NOMINEE -->
+
         <association property="nominee"
                      javaType="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Nominee"
                      select="com.crimsonlogic.mutualfundinvestmentportfolio.mapper.NomineeMapper.getNomineeById"
@@ -51,19 +60,45 @@
 
 
 
+    <!-- ========================================================= -->
+    <!-- AUTHENTICATE INVESTOR -->
+    <!-- ========================================================= -->
+
     <select id="authenticateInvestor"
             resultMap="investorResult">
 
-        SELECT *
+        SELECT
+        u.user_id,
+        u.name,
+        u.email,
+        u.phone_number,
+        u.password,
+        u.user_role,
+
+        i.pan_number,
+        i.registration_date,
+        i.risk_profile,
+        i.active,
+        i.nominee_id
+
         FROM user u
+
         INNER JOIN investor i
         ON u.user_id = i.user_id
+
         WHERE u.user_id = #{userId}
+
         AND u.password = #{password}
+
         AND u.user_role = #{role}
 
     </select>
 
+
+
+    <!-- ========================================================= -->
+    <!-- INSERT INVESTOR -->
+    <!-- ========================================================= -->
 
     <insert id="insertInvestor">
 
@@ -89,29 +124,101 @@
 
     </insert>
 
+
+
+    <!-- ========================================================= -->
+    <!-- GET INVESTOR BY USER ID -->
+    <!-- ========================================================= -->
+
     <select id="getInvestorByUserId"
             resultMap="investorResult">
 
-        SELECT *
+        SELECT
+        u.user_id,
+        u.name,
+        u.email,
+        u.phone_number,
+        u.password,
+        u.user_role,
+
+        i.pan_number,
+        i.registration_date,
+        i.risk_profile,
+        i.active,
+        i.nominee_id
 
         FROM user u
 
         INNER JOIN investor i
+        ON u.user_id = i.user_id
 
-        ON u.user_id=i.user_id
-
-        WHERE u.user_id=#{userId}
+        WHERE u.user_id = #{userId}
 
     </select>
-    <select id="getAllInvestors" resultMap="investorResult">
-        SELECT * FROM user WHERE user_role='INVESTOR'
+
+
+
+    <!-- ========================================================= -->
+    <!-- GET ALL INVESTORS -->
+    <!-- ========================================================= -->
+
+    <select id="getAllInvestors"
+            resultMap="investorResult">
+
+        SELECT
+        u.user_id,
+        u.name,
+        u.email,
+        u.phone_number,
+        u.password,
+        u.user_role,
+
+        i.pan_number,
+        i.registration_date,
+        i.risk_profile,
+        i.active,
+        i.nominee_id
+
+        FROM user u
+
+        INNER JOIN investor i
+        ON u.user_id = i.user_id
+
+        WHERE u.user_role = 'INVESTOR'
+
     </select>
+
+
+
+    <!-- ========================================================= -->
+    <!-- UPDATE INVESTOR PASSWORD -->
+    <!-- ========================================================= -->
+
     <update id="updateInvestorPassword">
 
         UPDATE user
+
         SET password = #{password}
+
         WHERE user_id = #{userId}
 
     </update>
+
+
+
+    <!-- ========================================================= -->
+    <!-- UPDATE INVESTOR RISK PROFILE -->
+    <!-- ========================================================= -->
+
+    <update id="updateInvestorRiskProfile">
+
+        UPDATE investor
+
+        SET risk_profile = #{riskProfile}
+
+        WHERE user_id = #{userId}
+
+    </update>
+
 
 </mapper>

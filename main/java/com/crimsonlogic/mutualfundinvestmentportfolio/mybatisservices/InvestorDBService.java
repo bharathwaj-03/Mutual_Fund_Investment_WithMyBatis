@@ -89,4 +89,19 @@ public class InvestorDBService {
             session.commit();
         }
     }
+    public void updateInvestorRiskProfile(
+            String userId,
+            String riskProfile) {
+
+        try (SqlSession session = DBUtil.getSession()) {
+
+            session.getMapper(InvestorMapper.class)
+                    .updateInvestorRiskProfile(
+                            userId,
+                            riskProfile
+                    );
+
+            session.commit();
+        }
+    }
 }

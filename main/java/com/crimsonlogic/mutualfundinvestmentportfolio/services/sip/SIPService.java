@@ -40,7 +40,8 @@ public class SIPService {
             Investor investor,
             MutualFund mutualFund,
             double monthlyAmount,
-            LocalDate startDate) {
+            LocalDate startDate,
+            int investmentYears){
 
         double units =
                 monthlyAmount / mutualFund.getNav();
@@ -55,6 +56,18 @@ public class SIPService {
         sip.setMutualFund(mutualFund);
 
         sip.setMonthlyAmount(monthlyAmount);
+        sip.setInvestmentYears(investmentYears);
+        double annualGain =
+                monthlyAmount
+                        * mutualFund.getSipGainPerYear()
+                        / 100;
+
+        double totalGain =
+                annualGain * investmentYears;
+
+        sip.setAssetGainPerYear(annualGain);
+
+        sip.setAssetGainTotalInvestedYears(totalGain);
 
         sip.setUnitsPurchased(units);
 
@@ -272,7 +285,8 @@ public class SIPService {
             Investor investor,
             MutualFund mutualFund,
             double monthlyAmount,
-            LocalDate startDate) {
+            LocalDate startDate,
+            int investmentYears) {
 
         // 1. Create SIP
         SIP sip =
@@ -280,7 +294,8 @@ public class SIPService {
                         investor,
                         mutualFund,
                         monthlyAmount,
-                        startDate);
+                        startDate,
+                        investmentYears);
 
 
         // 2. Create first SIP transaction

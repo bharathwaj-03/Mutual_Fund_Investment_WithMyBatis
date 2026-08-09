@@ -27,6 +27,15 @@ public class TransactionService {
     public void addTransaction(
             Transaction transaction) {
 
+        System.out.println("BEFORE TRANSACTION SERVICE inside service:");
+        System.out.println("Investor = " +
+                transaction.getInvestor().getUserId());
+
+        System.out.println("Fund = " +
+                transaction.getMutualFund().getFundId());
+
+
+
         transactionDBService.insertTransaction(transaction);
 
         System.out.println(

@@ -1,25 +1,16 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.utilities.menu;
 
-import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.HoldingDBService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.InvestorDBService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.MutualFundDBService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.PortfolioDBService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.SIPDBService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.TransactionDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.*;
 
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.financeactivity.SIP;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.nav.NAVHistory;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Holding;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Portfolio;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.Transaction;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.MutualFund;
 
-import com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices.HoldingStreamService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices.InvestorStreamService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices.MutualFundStreamService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices.PortfolioStreamService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices.SIPStreamService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices.TransactionStreamService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices.*;
 
 import java.util.List;
 import java.util.Scanner;
@@ -49,6 +40,14 @@ public class ReportMenu {
 
     private final TransactionDBService transactionDBService =
             new TransactionDBService();
+    private final NAVHistoryDBService navHistoryDBService =
+            new NAVHistoryDBService();
+
+    NAVHistoryStreamService navHistoryStreamService =
+            new NAVHistoryStreamService();
+
+    List<NAVHistory> historyList =
+            navHistoryDBService.getAllNAVHistory();
 
 
     // =========================================================
@@ -174,12 +173,12 @@ public class ReportMenu {
 
                 case 3 -> {
 
+                    List<Investor> investors =
+                            investorDBService.getAllInvestors();
+
                     System.out.print("Enter Investor ID : ");
 
                     String investorId = sc.next();
-
-                    List<Investor> investors =
-                            investorDBService.getAllInvestors();
 
                     investorStreamService
                             .findInvestorById(
@@ -198,7 +197,7 @@ public class ReportMenu {
                             sipDBService.getAllSIPs();
 
                     sipStreamService
-                            .getOpenSIPs(sips);
+                            .displayActiveSIPs(sips);
                 }
 
 
@@ -208,7 +207,7 @@ public class ReportMenu {
                             sipDBService.getAllSIPs();
 
                     sipStreamService
-                            .calculateTotalSIPInvestments(sips);
+                            .displayTotalSIPInvestments(sips);
                 }
 
 
@@ -218,7 +217,7 @@ public class ReportMenu {
                             sipDBService.getAllSIPs();
 
                     sipStreamService
-                            .getOverdueSIPs(sips);
+                            .displayOverdueSIPs(sips);
                 }
 
 
@@ -228,7 +227,7 @@ public class ReportMenu {
                             sipDBService.getAllSIPs();
 
                     sipStreamService
-                            .areAllSIPsActive(sips);
+                            .displayAreAllSIPsActive(sips);
                 }
 
 
@@ -238,12 +237,28 @@ public class ReportMenu {
 
                 case 8 -> {
 
-                    System.out.print("Enter Fund Category : ");
+                    System.out.print(
+                            "Enter Fund Category : ");
 
-                    String category = sc.next();
+                    sc.nextLine(); // consume leftover newline
+
+                    String category =
+                            sc.nextLine().trim();
 
                     List<MutualFund> funds =
                             mutualFundDBService.getAllFunds();
+
+                    System.out.println(
+                            "TOTAL FUNDS LOADED : "
+                                    + funds.size());
+
+                    funds.forEach(fund ->
+                            System.out.println(
+                                    fund.getFundId()
+                                            + " | "
+                                            + fund.getFundName()
+                                            + " | "
+                                            + fund.getFundCategory()));
 
                     mutualFundStreamService
                             .filterFundsByCategory(
@@ -411,7 +426,7 @@ public class ReportMenu {
                                     .getAllTransactions();
 
                     transactionStreamService
-                            .getEarliestInvestment(
+                            .getEarliestTransaction(
                                     transactions);
                 }
 
@@ -512,6 +527,29 @@ public class ReportMenu {
                     transactionStreamService
                             .displayTransactionsSortedByAmount(
                                     transactions);
+                }
+                case 32 -> {
+
+                    navHistoryStreamService
+                            .displayNewNAVSummaryStatistics(historyList);
+                }
+
+                case 33 -> {
+
+                    navHistoryStreamService
+                            .displayLatestNAVChange(historyList);
+                }
+
+                case 34 -> {
+
+                    navHistoryStreamService
+                            .displayNAVIncreases(historyList);
+                }
+
+                case 35 -> {
+
+                    navHistoryStreamService
+                            .displayNAVDecreases(historyList);
                 }
 
 
