@@ -10,27 +10,24 @@ import java.util.Objects;
 public class Portfolio {
 
     private String portfolioId;
-   // private String investorId;
+
+    // Association
     private Investor investor;
+
     private List<Holding> holdings = new ArrayList<>();
 
     private LocalDate lastActivityDate;
 
-    public LocalDate getLastActivityDate() {
-        return lastActivityDate;
-    }
-
-    public void setLastActivityDate(LocalDate lastActivityDate) {
-        this.lastActivityDate = lastActivityDate;
-    }
-
     public Portfolio() {
     }
 
-    public Portfolio(String portfolioId, String investorId,LocalDate lastActivityDate) {
+    public Portfolio(String portfolioId,
+                     Investor investor,
+                     LocalDate lastActivityDate) {
+
         this.portfolioId = portfolioId;
-        this.investorId = investorId;
-        this.lastActivityDate=lastActivityDate;
+        this.investor = investor;
+        this.lastActivityDate = lastActivityDate;
     }
 
     public String getPortfolioId() {
@@ -41,12 +38,12 @@ public class Portfolio {
         this.portfolioId = portfolioId;
     }
 
-    public String getInvestorId() {
-        return investorId;
+    public Investor getInvestor() {
+        return investor;
     }
 
-    public void setInvestorId(String investorId) {
-        this.investorId = investorId;
+    public void setInvestor(Investor investor) {
+        this.investor = investor;
     }
 
     public List<Holding> getHoldings() {
@@ -57,13 +54,20 @@ public class Portfolio {
         this.holdings = holdings;
     }
 
+    public LocalDate getLastActivityDate() {
+        return lastActivityDate;
+    }
 
+    public void setLastActivityDate(LocalDate lastActivityDate) {
+        this.lastActivityDate = lastActivityDate;
+    }
 
     @Override
     public String toString() {
         return "Portfolio{" +
-                "portfolioId=" + portfolioId +
-                ", investorId=" + investorId +
+                "portfolioId='" + portfolioId + '\'' +
+                ", investor=" +
+                (investor != null ? investor.getUserId() : null) +
                 ", holdings=" + holdings +
                 ", lastActivityDate=" + lastActivityDate +
                 '}';
@@ -73,12 +77,22 @@ public class Portfolio {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
+
         Portfolio portfolio = (Portfolio) o;
-        return portfolioId == portfolio.portfolioId && investorId == portfolio.investorId && Objects.equals(holdings, portfolio.holdings) && Objects.equals(lastActivityDate, portfolio.lastActivityDate);
+
+        return Objects.equals(portfolioId, portfolio.portfolioId)
+                && Objects.equals(investor, portfolio.investor)
+                && Objects.equals(holdings, portfolio.holdings)
+                && Objects.equals(lastActivityDate,
+                portfolio.lastActivityDate);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(portfolioId, investorId, holdings, lastActivityDate);
+        return Objects.hash(
+                portfolioId,
+                investor,
+                holdings,
+                lastActivityDate);
     }
 }

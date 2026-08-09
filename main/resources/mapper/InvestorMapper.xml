@@ -8,6 +8,7 @@
 
 <mapper namespace="com.crimsonlogic.mutualfundinvestmentportfolio.mapper.InvestorMapper">
 
+
     <resultMap id="investorResult"
                type="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor">
 
@@ -41,7 +42,14 @@
         <result property="active"
                 column="active"/>
 
+        <association property="nominee"
+                     javaType="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Nominee"
+                     select="com.crimsonlogic.mutualfundinvestmentportfolio.mapper.NomineeMapper.getNomineeById"
+                     column="nominee_id"/>
+
     </resultMap>
+
+
 
     <select id="authenticateInvestor"
             resultMap="investorResult">
@@ -56,26 +64,27 @@
 
     </select>
 
+
     <insert id="insertInvestor">
 
         INSERT INTO investor
-
         (
         user_id,
         pan_number,
         registration_date,
         risk_profile,
-        active
+        active,
+        nominee_id
         )
 
         VALUES
-
         (
         #{userId},
         #{panNumber},
         #{registrationDate},
         #{riskProfile},
-        #{active}
+        #{active},
+        #{nominee.nomineeId}
         )
 
     </insert>
@@ -94,5 +103,15 @@
         WHERE u.user_id=#{userId}
 
     </select>
+    <select id="getAllInvestors" resultMap="investorResult">
+        SELECT * FROM user WHERE user_role='INVESTOR'
+    </select>
+    <update id="updateInvestorPassword">
+
+        UPDATE user
+        SET password = #{password}
+        WHERE user_id = #{userId}
+
+    </update>
 
 </mapper>

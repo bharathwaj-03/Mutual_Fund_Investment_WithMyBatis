@@ -32,4 +32,5 @@ public interface HoldingMapper {
 
     List<Holding> getAllHoldings();
 
+
 }

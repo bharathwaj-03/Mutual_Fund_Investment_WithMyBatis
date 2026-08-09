@@ -157,16 +157,16 @@ public class TransactionService {
                 .toList();
     }
 
-    public List<Transaction> getTransactionsByDate() {
-
-        return transactionList.stream()
-                .sorted(
-                        Comparator.comparing(
-                                Transaction::getTransactionDateTime
-                        )
-                )
-                .toList();
-    }
+//    public List<Transaction> getTransactionsByDate() {
+//
+//        return transactionList.stream()
+//                .sorted(
+//                        Comparator.comparing(
+//                                Transaction::getTransactionDateTime
+//                        )
+//                )
+//                .toList();
+//    }
 
 
 }

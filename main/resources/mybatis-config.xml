@@ -21,9 +21,41 @@
 
     </environments>
     <mappers>
+        <!-- User -->
         <mapper resource="mapper/UserMapper.xml"/>
+
+        <!-- Admin -->
         <mapper resource="mapper/AdminMapper.xml"/>
+
+        <!-- Investor -->
         <mapper resource="mapper/InvestorMapper.xml"/>
+
+        <mapper resource="mapper/InvestmentMapper.xml"></mapper>
+
+        <!-- Nominee -->
+        <mapper resource="mapper/NomineeMapper.xml"/>
+
+        <!-- Mutual Fund -->
+        <mapper resource="mapper/MutualFundMapper.xml"/>
+
+        <!-- Portfolio -->
+        <mapper resource="mapper/PortfolioMapper.xml"/>
+
+        <!-- Holding -->
+        <mapper resource="mapper/HoldingMapper.xml"/>
+
+        <!-- Transaction -->
+        <mapper resource="mapper/TransactionMapper.xml"/>
+
+        <!-- SIP -->
+        <mapper resource="mapper/SIPMapper.xml"/>
+
+        <!-- Redemption -->
+        <mapper resource="mapper/RedemptionMapper.xml"/>
+
+        <!-- NAVHistory-->
+        <mapper resource="mapper/NAVHistoryMapper.xml"/>
+
     </mappers>
 
 </configuration>

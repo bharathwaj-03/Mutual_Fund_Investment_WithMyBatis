@@ -45,7 +45,7 @@ public class MutualFundMenu {
             System.out.println("\n===== MUTUAL FUND MENU =====");
 
             System.out.println("1. Add Fund");
-            System.out.println("2. Update Fund");
+            System.out.println("2. Update NAV");
             System.out.println("3. Delete Fund");
             System.out.println("4. Search Fund");
             System.out.println("5. View All Funds");
@@ -60,7 +60,13 @@ public class MutualFundMenu {
                     break;
 
                 case 2:
-                    mutualFundService.updateFund(categoryChoice);
+                    System.out.println("Please enter the fund id to update: ");
+                    String fundId=sc.next();
+                    System.out.println("Please enter the NAV(net asset value) to update: ");
+                    double newNav=sc.nextDouble();
+                    System.out.println("Please enter your Admin id: ");
+                    String adminId=sc.next();
+                    mutualFundService.updateNAV(fundId,newNav,adminId);
                     break;
 
                 case 3:

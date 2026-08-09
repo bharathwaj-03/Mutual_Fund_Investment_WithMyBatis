@@ -6,6 +6,7 @@ import java.util.Objects;
 
 public class Investor extends User implements Comparable<Investor> {
 
+    private Nominee nominee;
     private String panNumber;
     private LocalDate registrationDate;
     private String riskProfile;
@@ -36,6 +37,7 @@ public class Investor extends User implements Comparable<Investor> {
 //        this.active = active;
 //
 //    }
+
 
 
     public Investor() {}
@@ -80,6 +82,14 @@ public class Investor extends User implements Comparable<Investor> {
 //        super(userId, name, email, phoneNumber);
 //        this.panNumber = panNumber;
 //    }
+
+    public Nominee getNominee() {
+        return nominee;
+    }
+
+    public void setNominee(Nominee nominee) {
+        this.nominee = nominee;
+    }
 
     @Override
     public String toString() {

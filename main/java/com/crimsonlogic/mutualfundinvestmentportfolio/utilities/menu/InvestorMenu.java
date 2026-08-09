@@ -1,9 +1,13 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.utilities.menu;
 
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.InvestorDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor;
+import com.crimsonlogic.mutualfundinvestmentportfolio.services.investment.InvestmentService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.investor.InvestorService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.redemption.RedemptionService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.report.ReportService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.services.report.ReportStreamService;
+//import com.crimsonlogic.mutualfundinvestmentportfolio.services.report.ReportStreamService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.security.PasswordUtil;
 //import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.ScannerUtil;
 
 import java.util.Scanner;
@@ -15,22 +19,24 @@ public class InvestorMenu {
     private final InvestorService investorService;
     private final  RedemptionService redemptionService;
     private final ReportService reportService;
+   private final InvestorDBService investorDBService=new InvestorDBService();
 
-
+private final InvestmentService investmentService;
 
     private final ReportMenu reportMenu;
-    private final ReportStreamService reportStreamService;
+    //private final ReportStreamService reportStreamService;
 
     public InvestorMenu(InvestorService investorService,
                         RedemptionService redemptionService,
-                        ReportService reportService,ReportStreamService reportStreamService) {
+                        ReportService reportService ,InvestmentService investmentService) {
 
         this.investorService = investorService;
         this.redemptionService = redemptionService;
         this.reportService = reportService;
-        this.reportStreamService=reportStreamService;
+//        this.reportStreamService=reportStreamService;
+        this.investmentService=investmentService;
 
-        this.reportMenu =new ReportMenu(this.reportStreamService);
+   this.reportMenu =new ReportMenu();
     }
 
     public void displayMenu() {
@@ -60,8 +66,16 @@ public class InvestorMenu {
                 case 1 ->
                         investorService.registerInvestor();
 
-                case 2 ->
-                        existingInvestor();
+
+                case 2 -> {
+
+                    Investor investor = investorService.existingInvestor();
+
+                    if (investor != null) {
+
+                        investmentService.startInvestment(investor);
+                    }
+                }
 
                 case 3 -> {
 
@@ -105,19 +119,5 @@ public class InvestorMenu {
         } while (choice != 0);
     }
 
-    private void existingInvestor() {
-
-        System.out.print("\nEnter User ID : ");
-
-        String userId = sc.next();
-
-        System.out.print("Enter Password : ");
-
-        String password = sc.next();
-
-        investorService.authenticateInvestor(
-                userId,
-                password);
-    }
 
 }

@@ -6,7 +6,10 @@ import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.MutualFun
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.fund.DebtFund;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.fund.EquityFund;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.fund.HybridFund;
-
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.NAVHistoryDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.nav.NAVHistory;
+import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.IdGeneratorUtil;
+import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.DateUtil;
 import java.util.*;
 
 import static com.crimsonlogic.mutualfundinvestmentportfolio.utilities.IdGeneratorUtil.generateFundId;
@@ -24,6 +27,7 @@ public class MutualFundService {
 
     public final Map<String, Integer> equitySchemes =
             new LinkedHashMap<>();
+    private final NAVHistoryDBService navHistoryDBService= new NAVHistoryDBService();
 
 
     public final Map<String, Integer> hybridSchemes =
@@ -85,12 +89,8 @@ public class MutualFundService {
 
         if (mutualFund != null) {
 
-            mutualFundDBService.insertFund(
-                    mutualFund);
 
-            System.out.println("\nFund Selected Successfully");
 
-            System.out.println(fundsMap);
         }
 
         return mutualFund;
@@ -324,35 +324,168 @@ public class MutualFundService {
 // ADD FUND
 // ========================
 
-//    public void addFund(int category){
-//
-////        Map<String,Integer> schemes =
-////                getSchemeMap(category);
-////
-////        System.out.print("Enter Fund Name : ");
-////        String name = sc.nextLine();
-////
-////        System.out.print("Minimum Investment : ");
-////        int amount = sc.nextInt();
-//        MutualFund fund =
-//                new DebtFund(); // or based on category
-//
-//        fund.setFundId(
-//                generateFundId());
-//
-//        fund.setFundName(name);
-//
-//        fund.setMinimumInvestment(amount);
-//
-//...
-//
-//        mutualFundDBService
-//                .insertFund(fund);
-//
-//        schemes.put(name,amount);
-//
-//        System.out.println("Fund Added Successfully.");
-//    }
+    public void addFund(int category) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter Fund Name : ");
+        String name = sc.nextLine();
+
+        System.out.print("Minimum Investment : ");
+        int amount = sc.nextInt();
+
+        System.out.print("Current NAV : ");
+        double nav = sc.nextDouble();
+
+        MutualFund fund;
+
+        switch (category) {
+
+            case 1:
+                fund = new DebtFund();
+                fund.setFundCategory("DEBT");
+                break;
+
+            case 2:
+                fund = new EquityFund();
+                fund.setFundCategory("EQUITY");
+                break;
+
+            case 3:
+                fund = new HybridFund();
+                fund.setFundCategory("HYBRID");
+                break;
+
+            default:
+                System.out.println("Invalid Fund Category.");
+                return;
+        }
+
+        fund.setFundId(generateFundId());
+
+        fund.setFundName(name);
+
+        fund.setMinimumInvestment(amount);
+
+        fund.setNav(nav);
+
+        mutualFundDBService.insertFund(fund);
+
+        System.out.println("\nFund Added Successfully.");
+        System.out.println("--------------------------------");
+        System.out.println("Fund ID          : " + fund.getFundId());
+        System.out.println("Fund Name        : " + fund.getFundName());
+        System.out.println("Category         : " + fund.getFundCategory());
+        System.out.println("Minimum Invest.  : " + fund.getMinimumInvestment());
+        System.out.println("Current NAV      : " + fund.getNav());
+    }
+
+    public void updateNAV(
+            String fundId,
+            double newNAV,
+            String adminId) {
+
+        // 1. Find fund
+        MutualFund mutualFund =
+                mutualFundDBService.getFundById(fundId);
+
+        if (mutualFund == null) {
+
+            System.out.println("Mutual Fund not found.");
+            return;
+        }
+
+        // 2. Validate NAV
+        if (newNAV <= 0) {
+
+            System.out.println(
+                    "NAV must be greater than 0.");
+
+            return;
+        }
+
+        // 3. Store old NAV
+        double oldNAV =
+                mutualFund.getNav();
+
+        // 4. Prevent same NAV
+        if (oldNAV == newNAV) {
+
+            System.out.println(
+                    "New NAV is same as current NAV.");
+
+            return;
+        }
+
+        // 5. Update current NAV
+        mutualFund.setNav(newNAV);
+
+        mutualFundDBService.updateFund(
+                mutualFund);
+
+
+        // =====================================================
+        // 6. Create NAV History
+        // =====================================================
+
+        NAVHistory history =
+                new NAVHistory();
+
+        history.setHistoryId(
+                IdGeneratorUtil.generateNavHistoryId());
+
+        // HAS-A relationship
+        history.setMutualFund(
+                mutualFund);
+
+        history.setOldNav(oldNAV);
+
+        history.setNewNav(newNAV);
+
+        history.setChangeDate(
+                DateUtil.getCurrentDate());
+
+        history.setChangedBy(adminId);
+
+
+        // 7. Save history
+        navHistoryDBService.insertNAVHistory(
+                history);
+
+
+        // =====================================================
+        // 8. Display result
+        // =====================================================
+
+        System.out.println(
+                "\nNAV Updated Successfully.");
+
+        System.out.println("--------------------------------");
+
+        System.out.println(
+                "Fund ID   : "
+                        + mutualFund.getFundId());
+
+        System.out.println(
+                "Fund Name : "
+                        + mutualFund.getFundName());
+
+        System.out.println(
+                "Old NAV   : ₹"
+                        + oldNAV);
+
+        System.out.println(
+                "New NAV   : ₹"
+                        + newNAV);
+
+        System.out.println(
+                "Changed By: "
+                        + adminId);
+
+        System.out.println(
+                "Date      : "
+                        + history.getChangeDate());
+    }
 
     public void updateFund(int category){
 
@@ -369,7 +502,7 @@ public class MutualFundService {
         }
 
         System.out.print("Enter New Minimum Investment : ");
-        double amount = sc.nextDouble();
+        int amount = sc.nextInt();
 
         fund.setMinimumInvestment(amount);
         fund.setNav(amount);
@@ -414,8 +547,7 @@ public class MutualFundService {
     }
     public void searchFunds(int category){
         System.out.print("Enter Fund Name : ");
-        sc.nextLine();
-        String fundName = sc.nextLine();
+        String fundName = sc.next().trim();
 
         MutualFund fund =
                 mutualFundDBService.getFundByName(fundName);
@@ -433,17 +565,7 @@ public class MutualFundService {
 // SEARCH FUND
 // ========================
 
-    public MutualFund searchFund(String fundName) {
 
-        if (!fundsMap.containsKey(fundName)) {
-
-            System.out.println("Fund Not Found.");
-
-            return null;
-        }
-
-        return mutualFundDBService.getFundByName(fundName);
-    }
 
     // ========================
 // DELETE FUND
@@ -488,9 +610,7 @@ public class MutualFundService {
 
         return (int) fund.getNav();
     }
- //   public Map<String, MutualFund> getFundsMap() {
-//        return fundsMap;
-//    }
+
  public List<MutualFund> getAllFunds() {
      return mutualFundDBService.getAllFunds();
  }

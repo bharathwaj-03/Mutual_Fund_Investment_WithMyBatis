@@ -1,0 +1,171 @@
+package com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices;
+
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.Transaction;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+public class TransactionStreamService {
+
+
+    public Map<String, List<Transaction>>
+    groupTransactionsByType(
+            List<Transaction> transactions) {
+
+        return transactions.stream()
+                .collect(
+                        Collectors.groupingBy(
+                                transaction ->
+                                        transaction.getClass()
+                                                .getSimpleName()
+                        )
+                );
+    }
+
+
+    public Optional<Transaction>
+    getLatestTransaction(
+            List<Transaction> transactions) {
+
+        return transactions.stream()
+                .max(
+                        java.util.Comparator.comparing(
+                                Transaction::getTransactionDateTime));
+    }
+
+
+    public Optional<Transaction>
+    getEarliestInvestment(
+            List<Transaction> transactions) {
+
+        return transactions.stream()
+                .min(
+                        java.util.Comparator.comparing(
+                                Transaction::getTransactionDateTime));
+    }
+
+
+    public boolean hasFailedTransactions(
+            List<Transaction> transactions) {
+
+        return transactions.stream()
+                .anyMatch(transaction ->
+                        "FAILED".equalsIgnoreCase(
+                                transaction.getTransactionStatus()));
+    }
+    public void displayTransactionsSortedByDate(
+            List<Transaction> transactions) {
+
+        if (transactions == null || transactions.isEmpty()) {
+
+            System.out.println("\nNo transactions available.");
+            return;
+        }
+
+        System.out.println(
+                "\n========== TRANSACTIONS SORTED BY DATE ==========");
+
+        transactions.stream()
+                .sorted(
+                        Comparator.comparing(
+                                Transaction::getTransactionDateTime))
+                .forEach(transaction -> {
+
+                    System.out.println("--------------------------------");
+
+                    System.out.println(
+                            "Transaction ID : "
+                                    + transaction.getTransactionId());
+
+                    System.out.println(
+                            "Investor ID    : "
+                                    + transaction.getInvestor().getUserId());
+
+                    System.out.println(
+                            "Fund           : "
+                                    + transaction.getMutualFund().getFundName());
+
+                    System.out.println(
+                            "Transaction Type : "
+                                    + transaction.getTransactionType());
+
+                    System.out.println(
+                            "Amount         : ₹"
+                                    + String.format(
+                                    "%.2f",
+                                    transaction.getAmount()));
+
+                    System.out.println(
+                            "Status         : "
+                                    + transaction.getTransactionStatus());
+
+                    System.out.println(
+                            "Date           : "
+                                    + transaction.getTransactionDateTime());
+                });
+
+        System.out.println("--------------------------------");
+    }
+
+
+    // =========================================================
+    // SORT TRANSACTIONS BY AMOUNT
+    // =========================================================
+
+    public void displayTransactionsSortedByAmount(
+            List<Transaction> transactions) {
+
+        if (transactions == null || transactions.isEmpty()) {
+
+            System.out.println("\nNo transactions available.");
+            return;
+        }
+
+        System.out.println(
+                "\n========== TRANSACTIONS SORTED BY AMOUNT ==========");
+
+        transactions.stream()
+                .sorted(
+                        Comparator.comparingDouble(
+                                Transaction::getAmount))
+                .forEach(transaction -> {
+
+                    System.out.println("--------------------------------");
+
+                    System.out.println(
+                            "Transaction ID : "
+                                    + transaction.getTransactionId());
+
+                    System.out.println(
+                            "Investor ID    : "
+                                    + transaction.getInvestor().getUserId());
+
+                    System.out.println(
+                            "Fund           : "
+                                    + transaction.getMutualFund().getFundName());
+
+                    System.out.println(
+                            "Transaction Type : "
+                                    + transaction.getTransactionType());
+
+                    System.out.println(
+                            "Amount         : ₹"
+                                    + String.format(
+                                    "%.2f",
+                                    transaction.getAmount()));
+
+                    System.out.println(
+                            "Status         : "
+                                    + transaction.getTransactionStatus());
+
+                    System.out.println(
+                            "Date           : "
+                                    + transaction.getTransactionDateTime());
+                });
+
+        System.out.println("--------------------------------");
+    }
+}

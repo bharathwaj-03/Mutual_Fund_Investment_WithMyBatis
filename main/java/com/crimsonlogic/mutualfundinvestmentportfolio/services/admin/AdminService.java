@@ -107,28 +107,30 @@ public class AdminService {
     }
 
 
-            private void createAdmin(
-                    String userId,
+    private void createAdmin(
+            String userId,
             String name,
             String password,
-            String adminCode){
+            String adminCode) {
 
-                if(userDBService.getUserById(userId)!=null){
+        // Check whether admin already exists
+        if (adminDBService.getAdminByUserId(userId) != null) {
+            return;
+        }
 
-                    return;
-                }
-
-        Admin admin=new Admin();
+        Admin admin = new Admin();
 
         admin.setUserId(userId);
 
         admin.setName(name);
 
-                admin.setPassword(
-                        PasswordUtil.hashPassword(
-                                password));
+        admin.setPassword(
+                PasswordUtil.hashPassword(password)
+        );
 
-        admin.setEmail(name.toLowerCase()+"@gmail.com");
+        admin.setEmail(
+                name.toLowerCase() + "@gmail.com"
+        );
 
         admin.setPhoneNumber("9999999999");
 
@@ -136,11 +138,18 @@ public class AdminService {
 
         admin.setAdminCode(adminCode);
 
-        admin.setCreatedDate(DateUtil.getCurrentDate());
+        admin.setCreatedDate(
+                DateUtil.getCurrentDate()
+        );
 
-                userDBService.insertUser(admin);
+        // Insert into parent table first
+        if (userDBService.getUserById(userId) == null) {
 
-                adminDBService.insertAdmin(admin);
+            userDBService.insertUser(admin);
+        }
+
+        // Then insert into child table
+        adminDBService.insertAdmin(admin);
     }
 
     public void viewAllInvestors() {
@@ -157,14 +166,7 @@ public class AdminService {
         mutualFundService.viewAllFunds();
     }
 
-    public void viewAllPortfolios() {
 
-        System.out.println("\n===== ALL PORTFOLIOS =====");
-
-        portfolioService.getPortfolioMap()
-                .values()
-                .forEach(System.out::println);
-    }
 
     public void viewAllTransactions() {
 

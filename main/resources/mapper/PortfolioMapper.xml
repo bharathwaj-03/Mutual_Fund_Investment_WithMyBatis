@@ -9,27 +9,19 @@
     <!-- ========================================================= -->
     <!-- RESULT MAP -->
     <!-- ========================================================= -->
-
     <resultMap id="portfolioResult"
                type="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Portfolio">
 
         <id property="portfolioId"
             column="portfolio_id"/>
 
-        <result property="investorId"
-                column="user_id"/>
-
         <result property="lastActivityDate"
                 column="last_activity_date"/>
 
-        <!-- ========================================== -->
-        <!-- Portfolio HAS-A List<Holding> -->
-        <!-- ========================================== -->
-
-        <collection property="holdings"
-                    ofType="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Holding"
-                    select="com.crimsonlogic.mutualfundinvestmentportfolio.mapper.HoldingMapper.getHoldingsByPortfolio"
-                    column="portfolio_id"/>
+        <association property="investor"
+                     javaType="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor"
+                     select="com.crimsonlogic.mutualfundinvestmentportfolio.mapper.InvestorMapper.getInvestorByUserId"
+                     column="user_id"/>
 
     </resultMap>
 
@@ -49,7 +41,7 @@
         VALUES
         (
         #{portfolioId},
-        #{investorId},
+        #{investor.userId},
         #{lastActivityDate}
         )
 
@@ -107,11 +99,12 @@
     <select id="getPortfolioByUserId"
             resultMap="portfolioResult">
 
-        SELECT *
-
+        SELECT
+        portfolio_id,
+        user_id,
+        last_activity_date
         FROM portfolio
-
-        WHERE user_id=#{userId}
+        WHERE user_id = #{userId}
 
     </select>
 

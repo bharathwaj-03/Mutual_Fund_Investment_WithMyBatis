@@ -9,17 +9,22 @@ import java.util.List;
 
 public class PortfolioDBService {
 
-    public void insertPortfolio(
-            Portfolio portfolio){
+    public void insertPortfolio(Portfolio portfolio) {
 
-        try(SqlSession session =
-                    DBUtil.getSession()){
+        System.out.println(
+                "INSERTING PORTFOLIO: into DB " + portfolio
+        );
 
-            session.getMapper(
-                            PortfolioMapper.class)
+        try (SqlSession session = DBUtil.getSession()) {
+
+            session.getMapper(PortfolioMapper.class)
                     .insertPortfolio(portfolio);
 
             session.commit();
+
+            System.out.println(
+                    "PORTFOLIO COMMIT SUCCESS"
+            );
         }
     }
 

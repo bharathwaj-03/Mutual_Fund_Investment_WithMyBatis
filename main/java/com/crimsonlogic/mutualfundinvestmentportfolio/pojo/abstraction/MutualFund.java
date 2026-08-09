@@ -127,5 +127,19 @@ public abstract class MutualFund implements Comparable<MutualFund>{
 //    public abstract double getLumpSumGainPerYear();
 
 
-
+    @Override
+    public String toString() {
+        return "MutualFund{" +
+                "fundId='" + fundId + '\'' +
+                ", fundName='" + fundName + '\'' +
+                ", nav=" + nav +
+                ", fundCategory='" + fundCategory + '\'' +
+                ", fundHouse='" + fundHouse + '\'' +
+                ", minimumInvestment=" + minimumInvestment +
+                ", sipGainPerYear=" + sipGainPerYear +
+                ", lumpSumGainPerYear=" + lumpSumGainPerYear +
+                ", fundCode='" + fundCode + '\'' +
+                ", riskLevel='" + riskLevel + '\'' +
+                '}';
+    }
 }

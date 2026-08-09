@@ -28,5 +28,6 @@ public interface InvestorMapper {
     void deleteInvestor(
             @Param("userId")
             String userId);
+    void updateInvestorPassword(Investor investor);
 
 }

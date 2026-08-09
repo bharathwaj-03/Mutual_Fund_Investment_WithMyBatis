@@ -24,8 +24,45 @@
         <result property="password"
                 column="password"/>
 
-        <result property="userRole"
-                column="user_role"/>
+        <discriminator javaType="String"
+                       column="user_role">
+
+            <case value="ADMIN"
+                  resultMap="adminUserResult"/>
+
+            <case value="INVESTOR"
+                  resultMap="investorUserResult"/>
+
+        </discriminator>
+
+    </resultMap>
+
+    <resultMap id="adminUserResult"
+               type="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Admin"
+               extends="userResult">
+
+        <result property="adminCode"
+                column="admin_code"/>
+
+        <result property="createdDate"
+                column="created_date"/>
+
+    </resultMap>
+    <resultMap id="investorUserResult"
+               type="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor"
+               extends="userResult">
+
+        <result property="panNumber"
+                column="pan_number"/>
+
+        <result property="registrationDate"
+                column="registration_date"/>
+
+        <result property="riskProfile"
+                column="risk_profile"/>
+
+        <result property="active"
+                column="active"/>
 
     </resultMap>
 

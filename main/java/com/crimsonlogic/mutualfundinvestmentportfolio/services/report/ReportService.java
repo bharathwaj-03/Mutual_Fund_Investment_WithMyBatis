@@ -1,10 +1,17 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.services.report;
 
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.HoldingDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.InvestmentDBService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Holding;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Portfolio;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.payment.PaymentService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.portfolio.PortfolioService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.MutualFund;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.financeactivity.Investment;
+
+
+import java.util.List;
 
 import java.util.*;
 
@@ -12,6 +19,10 @@ public class ReportService {
 
     private final PortfolioService portfolioService;
     private final PaymentService paymentService;
+    private final HoldingDBService holdingDBService =
+            new HoldingDBService();
+    private final InvestmentDBService investmentDBService =
+            new InvestmentDBService();
 
     public ReportService(PortfolioService portfolioService,
                          PaymentService paymentService) {
@@ -33,40 +44,57 @@ public class ReportService {
             return;
         }
 
+        List<Holding> holdings =
+                holdingDBService.getHoldingsByPortfolio(
+                        portfolio.getPortfolioId());
+
         System.out.println("\n========== PORTFOLIO PERFORMANCE ==========");
+
+        if (holdings.isEmpty()) {
+
+            System.out.println("No holdings available.");
+            return;
+        }
 
         double totalValue = 0;
 
-        for (Holding holding : portfolio.getHoldings()) {
+        for (Holding holding : holdings) {
 
-            double value =
+            MutualFund fund =
+                    holding.getMutualFund();
+
+            double currentValue =
                     holding.getUnitsOwned()
-                            * holding.getMutualFund().getNav();
+                            * fund.getNav();
 
-            totalValue += value;
+            totalValue += currentValue;
 
             System.out.println("--------------------------------");
-
-            System.out.println("Holding ID : "
+            System.out.println("Holding ID    : "
                     + holding.getHoldingId());
 
-            System.out.println("Fund : "
-                    + holding.getMutualFund().getFundName());
+            System.out.println("Fund          : "
+                    + fund.getFundName());
 
-            System.out.println("Units : "
-                    + holding.getUnitsOwned());
+            System.out.println("Category      : "
+                    + fund.getFundCategory());
 
-            System.out.println("Current NAV : $"
-                    + holding.getMutualFund().getNav());
+            System.out.println("Units         : "
+                    + String.format("%.4f",
+                    holding.getUnitsOwned()));
 
-            System.out.println("Current Value : $"
-                    + value);
+            System.out.println("Current NAV   : ₹"
+                    + String.format("%.2f",
+                    fund.getNav()));
+
+            System.out.println("Current Value : ₹"
+                    + String.format("%.2f",
+                    currentValue));
         }
 
         System.out.println("--------------------------------");
-
-        System.out.println("Total Portfolio Value : $"
-                + totalValue);
+        System.out.println("Total Portfolio Value : ₹"
+                + String.format("%.2f", totalValue));
     }
 
     // ===============================
@@ -84,14 +112,27 @@ public class ReportService {
             return;
         }
 
+        List<Holding> holdings =
+                holdingDBService.getHoldingsByPortfolio(
+                        portfolio.getPortfolioId());
+
         System.out.println("\n========== CAPITAL GAIN REPORT ==========");
+
+        if (holdings.isEmpty()) {
+
+            System.out.println("No holdings available.");
+            return;
+        }
 
         double totalGain = 0;
 
-        for (Holding holding : portfolio.getHoldings()) {
+        for (Holding holding : holdings) {
+
+            MutualFund fund =
+                    holding.getMutualFund();
 
             double gain =
-                    (holding.getMutualFund().getNav()
+                    (fund.getNav()
                             - holding.getAverageNav())
                             * holding.getUnitsOwned();
 
@@ -99,23 +140,31 @@ public class ReportService {
 
             System.out.println("--------------------------------");
 
-            System.out.println("Fund : "
-                    + holding.getMutualFund().getFundName());
+            System.out.println("Holding ID    : "
+                    + holding.getHoldingId());
 
-            System.out.println("Purchase NAV : $"
-                    + holding.getAverageNav());
+            System.out.println("Fund          : "
+                    + fund.getFundName());
 
-            System.out.println("Current NAV : $"
-                    + holding.getMutualFund().getNav());
+            System.out.println("Units         : "
+                    + String.format("%.4f",
+                    holding.getUnitsOwned()));
 
-            System.out.println("Capital Gain : $"
-                    + gain);
+            System.out.println("Purchase NAV  : ₹"
+                    + String.format("%.2f",
+                    holding.getAverageNav()));
+
+            System.out.println("Current NAV   : ₹"
+                    + String.format("%.2f",
+                    fund.getNav()));
+
+            System.out.println("Capital Gain  : ₹"
+                    + String.format("%.2f", gain));
         }
 
         System.out.println("--------------------------------");
-
-        System.out.println("Total Capital Gain : $"
-                + totalGain);
+        System.out.println("Total Capital Gain : ₹"
+                + String.format("%.2f", totalGain));
     }
 
     // ===============================
@@ -133,6 +182,10 @@ public class ReportService {
             return;
         }
 
+        List<Investment> investments =
+                investmentDBService
+                        .getInvestmentsByUser(investorId);
+
         System.out.println("\n========== INVESTMENT REPORT ==========");
 
         System.out.println("Investor ID : "
@@ -141,15 +194,61 @@ public class ReportService {
         System.out.println("Portfolio ID : "
                 + portfolio.getPortfolioId());
 
-        System.out.println("Number of Holdings : "
-                + portfolio.getHoldings().size());
+        if (investments.isEmpty()) {
 
-        portfolio.getHoldings().forEach(System.out::println);
+            System.out.println("\nNo investments found.");
+            return;
+        }
+
+        System.out.println("Number of Investments : "
+                + investments.size());
+
+        for (Investment investment : investments) {
+
+            MutualFund fund =
+                    investment.getMutualFund();
+
+            System.out.println("\n--------------------------------");
+
+            System.out.println("Investment ID : "
+                    + investment.getInvestmentId());
+
+            System.out.println("Fund          : "
+                    + fund.getFundName());
+
+            System.out.println("Category      : "
+                    + fund.getFundCategory());
+
+            System.out.println("Amount        : ₹"
+                    + String.format("%.2f",
+                    investment.getAmount()));
+
+            System.out.println("Units         : "
+                    + String.format("%.4f",
+                    investment.getUnitsPurchased()));
+
+            System.out.println("Investment Period : "
+                    + investment.getInvestmentYears()
+                    + " Years");
+
+            System.out.println("Activity Date : "
+                    + investment.getActivityDate());
+
+            System.out.println("Annual Gain   : ₹"
+                    + String.format("%.2f",
+                    investment.getAssetGainPerYear()));
+
+            System.out.println("Total Gain    : ₹"
+                    + String.format("%.2f",
+                    investment.getAssetGainTotalInvestedYears()));
+        }
 
         System.out.println("--------------------------------");
 
-        System.out.println("Portfolio Value : $"
-                + portfolioService.calculatePortfolioValue(investorId));
+        System.out.println("Current Portfolio Value : ₹"
+                + String.format("%.2f",
+                portfolioService.calculatePortfolioValue(
+                        investorId)));
     }
 
 

@@ -2,11 +2,14 @@ package com.crimsonlogic.mutualfundinvestmentportfolio.services.portfolio;
 
 import com.crimsonlogic.mutualfundinvestmentportfolio.exception.PortfolioNotFoundException;
 import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.HoldingDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.InvestorDBService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.PortfolioDBService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Holding;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Portfolio;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor;
 import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.DateUtil;
 import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.IdGeneratorUtil;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.MutualFund;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -25,6 +28,7 @@ public class PortfolioService {
     private final HoldingDBService
             holdingDBService =
             new HoldingDBService();
+    private final InvestorDBService investorDBService=new InvestorDBService();
 
 
 
@@ -32,77 +36,55 @@ public class PortfolioService {
 
 
 
-    public void createPortfolio(
-            String investorId) {
-        Portfolio portfolio= new Portfolio();
-        portfolio.setInvestorId(investorId);
-        portfolio.setPortfolioId(IdGeneratorUtil.generatePortfolioId());
-      //  portfolio.setLastActivityDate(DateUtil.getCurrentDate());
-        portfolio.setLastActivityDate(
-                LocalDate.now());
+    public void createPortfolio(String userId) {
 
-        portfolioDBService
-                .updatePortfolio(portfolio);
+        Portfolio portfolio = new Portfolio();
 
-        portfolioDBService
-                .insertPortfolio(portfolio);
-
-        System.out.println(
-                "Portfolio created successfully."
+        portfolio.setPortfolioId(
+                IdGeneratorUtil.generatePortfolioId()
         );
-        System.out.println(portfolio);
+
+        // Get the Investor object
+        Investor investor =
+                investorDBService.getInvestorByUserId(userId);
+
+        portfolio.setInvestor(investor);
+
+        portfolio.setLastActivityDate(
+                DateUtil.getCurrentDate()
+        );
+
+        portfolioDBService.insertPortfolio(portfolio);
     }
 
     public void updatePortfolio(String investorId,
-                                Holding holding){
+                                Holding holding) {
 
-        Portfolio portfolio =
-                getPortfolio(investorId);
+        Portfolio portfolio = getPortfolio(investorId);
 
-        if(portfolio==null){
-
+        if (portfolio == null) {
             System.out.println("Portfolio not found.");
             return;
         }
 
-//        portfolio.getHoldings().add(holding);
-        holding.setPortfolioId(
-                portfolio.getPortfolioId());
+        // VERY IMPORTANT
+        holding.setPortfolio(portfolio);
 
-        holdingDBService
-                .insertHolding(holding);
-
-        portfolio.setLastActivityDate(
-                LocalDate.now());
-
-        portfolioDBService
-                .updatePortfolio(portfolio);
+        holdingDBService.insertHolding(holding);
 
         portfolio.setLastActivityDate(LocalDate.now());
 
-        System.out.println("Portfolio updated successfully.");
+        portfolioDBService.updatePortfolio(portfolio);
 
-//        System.out.println("Object: "+portfolio);
-        System.out.println("Portfolio Map: "+portfolioMap);
+        System.out.println("Portfolio updated successfully.");
     }
 
     public Portfolio getPortfolio(
             String investorId) {
-        try{
-            if (portfolioMap.get(investorId)==null){
 
-                throw  new PortfolioNotFoundException("Enter investorId doesnt have portfolio,enter valid investorId");
-
-            }
-
-
-
-        }catch (Exception e){
-            System.out.println(e.getMessage());
-        }
 
         return portfolioDBService
-                .getPortfolioByUserId(investorId);;
+                .getPortfolioByUserId(investorId);
     }
 
     public void displayPortfolio(
@@ -128,20 +110,23 @@ public class PortfolioService {
         Portfolio portfolio = getPortfolio(investorId);
 
         if (portfolio == null) {
-
             System.out.println("Portfolio not found.");
             return;
         }
 
-        if (portfolio.getHoldings().isEmpty()) {
+        List<Holding> holdings =
+                holdingDBService
+                        .getHoldingsByPortfolio(
+                                portfolio.getPortfolioId());
 
+        if (holdings.isEmpty()) {
             System.out.println("No Holdings Available.");
             return;
         }
 
         System.out.println("\n===== YOUR HOLDINGS =====");
 
-        portfolio.getHoldings().forEach(h -> {
+        holdings.forEach(h -> {
 
             System.out.println("--------------------------------");
 
@@ -193,15 +178,20 @@ public class PortfolioService {
                         portfolio.getPortfolioId(),
                         holdingId);
     }
+    public void updatePortfolioDate(
+            Portfolio portfolio) {
 
-    public double calculatePortfolioValue(
-            String investorId) {
+        portfolioDBService.updatePortfolio(
+                portfolio);
+    }
+
+    public double calculatePortfolioValue(String investorId) {
 
         Portfolio portfolio =
-                portfolioMap.get(investorId);
+                portfolioDBService
+                        .getPortfolioByUserId(investorId);
 
         if (portfolio == null) {
-
             return 0.0;
         }
 
@@ -218,7 +208,73 @@ public class PortfolioService {
     }
 
 
-    public Map<String, Portfolio> getPortfolioMap() {
-        return portfolioMap;
+    public void displayPortfolioDetails(String investorId) {
+
+        Portfolio portfolio =
+                portfolioDBService
+                        .getPortfolioByUserId(investorId);
+
+        if (portfolio == null) {
+            System.out.println("\nPortfolio not found.");
+            return;
+        }
+
+        System.out.println("\n========================================");
+        System.out.println("           MY PORTFOLIO");
+        System.out.println("========================================");
+
+        System.out.println("Portfolio ID     : "
+                + portfolio.getPortfolioId());
+
+        System.out.println("Investor ID      : "
+                + portfolio.getInvestor().getUserId());
+
+        System.out.println("Investor Name    : "
+                + portfolio.getInvestor().getName());
+
+        System.out.println("Last Activity    : "
+                + portfolio.getLastActivityDate());
+
+        System.out.println("\n--------------- HOLDINGS ---------------");
+
+        List<Holding> holdings =
+                holdingDBService.getHoldingsByPortfolio(
+                        portfolio.getPortfolioId());
+
+        if (holdings.isEmpty()) {
+
+            System.out.println("No holdings available.");
+
+        } else {
+
+            for (Holding holding : holdings) {
+
+                MutualFund fund =
+                        holding.getMutualFund();
+
+                System.out.println("\nHolding ID       : "
+                        + holding.getHoldingId());
+
+                System.out.println("Fund Name        : "
+                        + fund.getFundName());
+
+                System.out.println("Fund Category    : "
+                        + fund.getFundCategory());
+
+                System.out.println("Units Owned      : "
+                        + String.format("%.4f",
+                        holding.getUnitsOwned()));
+
+                System.out.println("Invested Amount  : ₹"
+                        + String.format("%.2f",
+                        holding.getInvestedAmount()));
+
+                System.out.println("Average NAV      : ₹"
+                        + String.format("%.2f",
+                        holding.getAverageNav()));
+            }
+        }
+
+        System.out.println("========================================");
     }
 }

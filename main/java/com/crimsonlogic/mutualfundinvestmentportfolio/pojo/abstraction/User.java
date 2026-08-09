@@ -1,6 +1,6 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction;
 
-public abstract class User {
+public  class User {
 
     private String userId;
     private String name;

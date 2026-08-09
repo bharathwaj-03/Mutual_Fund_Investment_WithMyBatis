@@ -4,7 +4,7 @@ import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.A
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.admin.AdminService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.redemption.RedemptionService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.report.ReportService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.services.report.ReportStreamService;
+//import com.crimsonlogic.mutualfundinvestmentportfolio.services.report.ReportStreamService;
 //import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.ScannerUtil;
 
 import java.util.*;
@@ -15,20 +15,20 @@ public class AdminMenu {
     private final AdminService adminService;
     private final RedemptionService redemptionService;
     private final ReportService reportService;
-    private final ReportStreamService reportStreamService;
+    //private final ReportStreamService reportStreamService;
 
     private final ReportMenu reportMenu;
     private final Map<String, Admin> adminMap =
             new HashMap<>();
 
-    public AdminMenu(AdminService adminService,RedemptionService redemptionService,ReportService reportService,ReportStreamService reportStreamService) {
+    public AdminMenu(AdminService adminService,RedemptionService redemptionService,ReportService reportService) {
 
         this.adminService = adminService;
         this.redemptionService=redemptionService;
         this.reportService=reportService;
-        this.reportStreamService=reportStreamService;
+       // this.reportStreamService=reportStreamService;
 
-        this.reportMenu =new ReportMenu(this.reportStreamService);
+        this.reportMenu =new ReportMenu();
 
 
     }
@@ -113,8 +113,8 @@ public class AdminMenu {
                 case 2 ->
                         adminService.viewAllInvestors();
 
-                case 3 ->
-                        adminService.viewAllPortfolios();
+//                case 3 ->
+//                        adminService.viewAllPortfolios();
 
                 case 4 ->
                         adminService.viewAllTransactions();

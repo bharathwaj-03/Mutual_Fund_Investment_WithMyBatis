@@ -147,7 +147,7 @@
     <!-- SEARCH BY USER -->
     <!-- ========================================================= -->
 
-    <select id="getInvestmentsByUserId"
+    <select id="getInvestmentsByUser"
             resultMap="investmentResult">
 
         SELECT *

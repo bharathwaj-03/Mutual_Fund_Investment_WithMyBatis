@@ -1,78 +1,63 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.utilities;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 public class IdGeneratorUtil {
 
-    private static long fundId = 500;
-    private static long investorId = 1000;
-    private static long portfolioId = 2000;
-    private static long transactionId = 3000;
-    private static long holdingId = 4000;
-    private static long sipId = 5000;
-    private static long investmentId = 6000;
-    private static long redemptionId = 7000;
-    private static long navHistoryId = 8000;
-
-    private static long dividendId = 9000;
-
-
+    private static final int MIN_VAL = 1;
+    private static final int MAX_VAL = 1000000; // 10 Lakh
 
     public IdGeneratorUtil() {
     }
 
+    /**
+     * Generates a random integer between 1 and 1,000,000 (inclusive).
+     */
+    private static int getRandomNumber() {
+        return ThreadLocalRandom.current().nextInt(MIN_VAL, MAX_VAL + 1);
+    }
+
     public static String generateInvestorId() {
-        investorId+=1;
-        return "INV"+investorId;
-
+        return "INV" + getRandomNumber();
     }
 
-    public static String  generateFundId() {
-        ++fundId;
-        return "FND" + fundId;
+    public static String generateFundId() {
+        return "FND" + getRandomNumber();
     }
 
-    public static String  generatePortfolioId() {
-        ++portfolioId;
-        return "PORT"+ portfolioId;
-    }
-    public static String  generateTransactionId() {
-        ++transactionId;
-        return "TXN"+ transactionId;
-    }
-    public static String  generateHoldingId() {
-        ++holdingId;
-
-        return  "HLD"+ holdingId;
-    }
-    public static String  generateSipId() {
-        ++sipId;
-
-        return  "SIP"+ sipId;
+    public static String generatePortfolioId() {
+        return "PORT" + getRandomNumber();
     }
 
-    public static String  generateInvestmentId() {
-        ++investmentId;
-
-        return  "INVT"+ investmentId;
+    public static String generateTransactionId() {
+        return "TXN" + getRandomNumber();
     }
-    public static String  generateRedemptiontId() {
-        ++redemptionId;
 
-        return  "RED"+ redemptionId;
+    public static String generateHoldingId() {
+        return "HLD" + getRandomNumber();
+    }
+
+    public static String generateSipId() {
+        return "SIP" + getRandomNumber();
+    }
+
+    public static String generateInvestmentId() {
+        return "INVT" + getRandomNumber();
+    }
+
+    public static String generateRedemptiontId() {
+        return "RED" + getRandomNumber();
     }
 
     public static String generateDividendId() {
-
-        ++dividendId;
-
-        return "DIV" + dividendId;
+        return "DIV" + getRandomNumber();
     }
+
     public static String generateNavHistoryId() {
-
-        ++navHistoryId;
-
-        return "NAV" + navHistoryId;
+        return "NAV" + getRandomNumber();
     }
 
-
-
+    public static String generateNomineeId() {
+        return "NOM" + getRandomNumber();
+    }
 }

@@ -1,21 +1,82 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.utilities.menu;
 
-import com.crimsonlogic.mutualfundinvestmentportfolio.services.report.ReportStreamService;
-//import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.ScannerUtil;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.HoldingDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.InvestorDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.MutualFundDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.PortfolioDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.SIPDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.TransactionDBService;
 
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.financeactivity.SIP;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Holding;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Portfolio;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.Transaction;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.MutualFund;
+
+import com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices.HoldingStreamService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices.InvestorStreamService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices.MutualFundStreamService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices.PortfolioStreamService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices.SIPStreamService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.services.streamservices.TransactionStreamService;
+
+import java.util.List;
 import java.util.Scanner;
 
 public class ReportMenu {
 
-
     private final Scanner sc = new Scanner(System.in);
 
-    private final ReportStreamService reportStreamService;
+    // =========================================================
+    // DB SERVICES
+    // =========================================================
 
-    public ReportMenu(ReportStreamService reportStreamService) {
-        this.reportStreamService = reportStreamService;
-    }
+    private final InvestorDBService investorDBService =
+            new InvestorDBService();
 
+    private final SIPDBService sipDBService =
+            new SIPDBService();
+
+    private final MutualFundDBService mutualFundDBService =
+            new MutualFundDBService();
+
+    private final PortfolioDBService portfolioDBService =
+            new PortfolioDBService();
+
+    private final HoldingDBService holdingDBService =
+            new HoldingDBService();
+
+    private final TransactionDBService transactionDBService =
+            new TransactionDBService();
+
+
+    // =========================================================
+    // STREAM SERVICES
+    // =========================================================
+
+    private final InvestorStreamService investorStreamService =
+            new InvestorStreamService();
+
+    private final SIPStreamService sipStreamService =
+            new SIPStreamService();
+
+    private final MutualFundStreamService mutualFundStreamService =
+            new MutualFundStreamService();
+
+    private final PortfolioStreamService portfolioStreamService =
+            new PortfolioStreamService();
+
+    private final HoldingStreamService holdingStreamService =
+            new HoldingStreamService();
+
+    private final TransactionStreamService transactionStreamService =
+            new TransactionStreamService();
+
+
+    // =========================================================
+    // DISPLAY MENU
+    // =========================================================
 
     public void displayMenu() {
 
@@ -25,11 +86,12 @@ public class ReportMenu {
 
             System.out.println("\n========== STREAM SERVICE ==========");
 
-            System.out.println("------------ INVESTOR ------------");
+            System.out.println("\n------------ INVESTOR ------------");
 
             System.out.println("1. Get Active Investors");
             System.out.println("2. Group Investors By Risk Profile");
             System.out.println("3. Find Investor By ID");
+
 
             System.out.println("\n-------------- SIP ---------------");
 
@@ -37,6 +99,7 @@ public class ReportMenu {
             System.out.println("5. Calculate Total SIP Investment");
             System.out.println("6. Get Overdue SIPs");
             System.out.println("7. Are All SIPs Active?");
+
 
             System.out.println("\n---------- MUTUAL FUNDS ----------");
 
@@ -50,11 +113,13 @@ public class ReportMenu {
             System.out.println("15. Distinct Categories");
             System.out.println("16. Join Fund Names");
 
+
             System.out.println("\n----------- PORTFOLIO ------------");
 
             System.out.println("17. Total AUM");
             System.out.println("18. Count Holdings Per Portfolio");
             System.out.println("19. Highest Portfolio Value");
+
 
             System.out.println("\n---------- TRANSACTION -----------");
 
@@ -63,18 +128,19 @@ public class ReportMenu {
             System.out.println("22. Earliest Transaction");
             System.out.println("23. Has Failed Transactions");
 
-            System.out.println("\n------------- Sorting of Funds,Transaction,Investors ----------------");
+
+            System.out.println("\n------------- SORTING ------------");
+
             System.out.println("25. Funds Sorted");
             System.out.println("26. Investor Sorted");
-            System.out.println("27. Funds sorted by name");
-            System.out.println("28. Investor sorted by name");
-
+            System.out.println("27. Funds Sorted By Name");
+            System.out.println("28. Investor Sorted By Name");
             System.out.println("29. Portfolios Sorted By Value");
             System.out.println("30. Transactions Sorted By Date");
             System.out.println("31. Transactions Sorted By Amount");
 
 
-            System.out.println("0. Back");
+            System.out.println("\n0. Back");
 
             System.out.print("Choice : ");
 
@@ -82,70 +148,387 @@ public class ReportMenu {
 
             switch (choice) {
 
-                case 1 -> reportStreamService.displayActiveInvestors();
+                // =================================================
+                // INVESTOR
+                // =================================================
 
-                case 2 -> reportStreamService.displayInvestorsByRiskProfile();
+                case 1 -> {
 
-                case 3 -> reportStreamService.displayInvestorById();
+                    List<Investor> investors =
+                            investorDBService.getAllInvestors();
 
-                case 4 -> reportStreamService.displayOpenSIPs();
-
-                case 5 -> reportStreamService.displayTotalSIPInvestment();
-
-                case 6 -> reportStreamService.displayOverdueSIPs();
-
-                case 7 -> reportStreamService.displayAllSIPsActive();
-
-                case 8 -> reportStreamService.displayFundsByCategory();
-
-                case 9 -> reportStreamService.displayHighRiskFunds();
-
-                case 10 -> reportStreamService.displayFundsSortedByNAV();
-
-                case 11 -> reportStreamService.displayTop5Funds();
-
-                case 12 -> reportStreamService.displayLowestFund();
-
-                case 13 -> reportStreamService.displayHighestNAVFund();
-
-                case 14 -> reportStreamService.displayFundsGroupedByCategory();
-
-                case 15 -> reportStreamService.displayDistinctCategories();
-
-                case 16 -> reportStreamService.displayJoinedFundNames();
-
-                case 17 -> reportStreamService.displayTotalAUM();
-
-                case 18 -> reportStreamService.displayHoldingCount();
-
-                case 19 -> reportStreamService.displayHighestPortfolio();
-
-                case 20 -> reportStreamService.displayTransactionsByType();
-
-                case 21 -> reportStreamService.displayLatestTransaction();
-
-                case 22 -> reportStreamService.displayEarliestTransaction();
-
-                case 23 -> reportStreamService.displayFailedTransactions();
-
-//                case 24 -> reportStreamService.displayNAVSummary();
-
-                case 25 -> reportStreamService.displayFundsSortedByNameComparator();
-
-                case 26 -> reportStreamService.displayInvestorsSortedByNameComparator();
-
-                case 27 -> reportStreamService.displayFundsSortedComparable();
-
-                case 28 -> reportStreamService.displayInvestorsSortedComparable();
-
-                case 29 ->reportStreamService.displayPortfoliosSortedByValue();
-                case 30-> reportStreamService.displayTransactionsSortedByDate();
-                case 31-> reportStreamService.displayTransactionsSortedByAmount();
+                    investorStreamService
+                            .getActiveInvestors(investors);
+                }
 
 
-                case 0 -> System.out.println("Returning...");
+                case 2 -> {
 
-                default -> System.out.println("Invalid Choice");
+                    List<Investor> investors =
+                            investorDBService.getAllInvestors();
+
+                    investorStreamService
+                            .groupInvestorsByRiskProfile(investors);
+                }
+
+
+                case 3 -> {
+
+                    System.out.print("Enter Investor ID : ");
+
+                    String investorId = sc.next();
+
+                    List<Investor> investors =
+                            investorDBService.getAllInvestors();
+
+                    investorStreamService
+                            .findInvestorById(
+                                    investors,
+                                    investorId);
+                }
+
+
+                // =================================================
+                // SIP
+                // =================================================
+
+                case 4 -> {
+
+                    List<SIP> sips =
+                            sipDBService.getAllSIPs();
+
+                    sipStreamService
+                            .getOpenSIPs(sips);
+                }
+
+
+                case 5 -> {
+
+                    List<SIP> sips =
+                            sipDBService.getAllSIPs();
+
+                    sipStreamService
+                            .calculateTotalSIPInvestments(sips);
+                }
+
+
+                case 6 -> {
+
+                    List<SIP> sips =
+                            sipDBService.getAllSIPs();
+
+                    sipStreamService
+                            .getOverdueSIPs(sips);
+                }
+
+
+                case 7 -> {
+
+                    List<SIP> sips =
+                            sipDBService.getAllSIPs();
+
+                    sipStreamService
+                            .areAllSIPsActive(sips);
+                }
+
+
+                // =================================================
+                // MUTUAL FUNDS
+                // =================================================
+
+                case 8 -> {
+
+                    System.out.print("Enter Fund Category : ");
+
+                    String category = sc.next();
+
+                    List<MutualFund> funds =
+                            mutualFundDBService.getAllFunds();
+
+                    mutualFundStreamService
+                            .filterFundsByCategory(
+                                    funds,
+                                    category);
+                }
+
+
+                case 9 -> {
+
+                    List<MutualFund> funds =
+                            mutualFundDBService.getAllFunds();
+
+                    mutualFundStreamService
+                            .getHighRiskFunds(funds);
+                }
+
+
+                case 10 -> {
+
+                    List<MutualFund> funds =
+                            mutualFundDBService.getAllFunds();
+
+                    mutualFundStreamService
+                            .sortFundsByNAV(funds);
+                }
+
+
+                case 11 -> {
+
+                    List<MutualFund> funds =
+                            mutualFundDBService.getAllFunds();
+
+                    mutualFundStreamService
+                            .getTop5PerformingFunds(funds);
+                }
+
+
+                case 12 -> {
+
+                    List<MutualFund> funds =
+                            mutualFundDBService.getAllFunds();
+
+                    mutualFundStreamService
+                            .getLowestPerformingFund(funds);
+                }
+
+
+                case 13 -> {
+
+                    List<MutualFund> funds =
+                            mutualFundDBService.getAllFunds();
+
+                    mutualFundStreamService
+                            .getHighestNAVFund(funds);
+                }
+
+
+                case 14 -> {
+
+                    List<MutualFund> funds =
+                            mutualFundDBService.getAllFunds();
+
+                    mutualFundStreamService
+                            .groupFundsByCategory(funds);
+                }
+
+
+                case 15 -> {
+
+                    List<MutualFund> funds =
+                            mutualFundDBService.getAllFunds();
+
+                    mutualFundStreamService
+                            .getDistinctCategories(funds);
+                }
+
+
+                case 16 -> {
+
+                    List<MutualFund> funds =
+                            mutualFundDBService.getAllFunds();
+
+                    mutualFundStreamService
+                            .joinFundNames(funds);
+                }
+
+
+                // =================================================
+                // PORTFOLIO
+                // =================================================
+
+                case 17 -> {
+
+                    List<Portfolio> portfolios =
+                            portfolioDBService.getAllPortfolios();
+
+                    List<Holding> holdings =
+                            holdingDBService.getAllHoldings();
+
+                    portfolioStreamService
+                            .calculateTotalAUM(
+                                    portfolios,
+                                    holdings);
+                }
+
+
+                case 18 -> {
+
+                    List<Holding> holdings =
+                            holdingDBService.getAllHoldings();
+
+                    holdingStreamService
+                            .displayHoldingCount(holdings);
+                }
+
+
+                case 19 -> {
+
+                    List<Portfolio> portfolios =
+                            portfolioDBService.getAllPortfolios();
+
+                    List<Holding> holdings =
+                            holdingDBService.getAllHoldings();
+
+                    portfolioStreamService
+                            .getHighestPortfolioValue(
+                                    portfolios,
+                                    holdings);
+                }
+
+
+                // =================================================
+                // TRANSACTION
+                // =================================================
+
+                case 20 -> {
+
+                    List<Transaction> transactions =
+                            transactionDBService
+                                    .getAllTransactions();
+
+                    transactionStreamService
+                            .groupTransactionsByType(
+                                    transactions);
+                }
+
+
+                case 21 -> {
+
+                    List<Transaction> transactions =
+                            transactionDBService
+                                    .getAllTransactions();
+
+                    transactionStreamService
+                            .getLatestTransaction(
+                                    transactions);
+                }
+
+
+                case 22 -> {
+
+                    List<Transaction> transactions =
+                            transactionDBService
+                                    .getAllTransactions();
+
+                    transactionStreamService
+                            .getEarliestInvestment(
+                                    transactions);
+                }
+
+
+                case 23 -> {
+
+                    List<Transaction> transactions =
+                            transactionDBService
+                                    .getAllTransactions();
+
+                    transactionStreamService
+                            .hasFailedTransactions(
+                                    transactions);
+                }
+
+
+                // =================================================
+                // SORTING
+                // =================================================
+
+                case 25 -> {
+
+                    List<MutualFund> funds =
+                            mutualFundDBService.getAllFunds();
+
+                    mutualFundStreamService
+                            .displayFundsSortedByNameComparator(
+                                    funds);
+                }
+
+
+                case 26 -> {
+
+                    List<Investor> investors =
+                            investorDBService.getAllInvestors();
+
+                    investorStreamService
+                            .displayInvestorsSortedByNameComparator(
+                                    investors);
+                }
+
+
+                case 27 -> {
+
+                    List<MutualFund> funds =
+                            mutualFundDBService.getAllFunds();
+
+                    mutualFundStreamService
+                            .displayFundsSortedComparable(
+                                    funds);
+                }
+
+
+                case 28 -> {
+
+                    List<Investor> investors =
+                            investorDBService.getAllInvestors();
+
+                    investorStreamService
+                            .displayInvestorsSortedComparable(
+                                    investors);
+                }
+
+
+                case 29 -> {
+
+                    List<Portfolio> portfolios =
+                            portfolioDBService.getAllPortfolios();
+
+                    List<Holding> holdings =
+                            holdingDBService.getAllHoldings();
+
+                    portfolioStreamService
+                            .displayPortfoliosSortedByValue(
+                                    portfolios,
+                                    holdings);
+                }
+
+
+                case 30 -> {
+
+                    List<Transaction> transactions =
+                            transactionDBService
+                                    .getAllTransactions();
+
+                    transactionStreamService
+                            .displayTransactionsSortedByDate(
+                                    transactions);
+                }
+
+
+                case 31 -> {
+
+                    List<Transaction> transactions =
+                            transactionDBService
+                                    .getAllTransactions();
+
+                    transactionStreamService
+                            .displayTransactionsSortedByAmount(
+                                    transactions);
+                }
+
+
+                // =================================================
+                // BACK
+                // =================================================
+
+                case 0 ->
+
+                        System.out.println(
+                                "Returning...");
+
+
+                default ->
+
+                        System.out.println(
+                                "Invalid Choice");
             }
 
         } while (choice != 0);

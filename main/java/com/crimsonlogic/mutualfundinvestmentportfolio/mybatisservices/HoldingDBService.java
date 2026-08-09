@@ -80,4 +80,14 @@ public class HoldingDBService {
             session.commit();
         }
     }
+
+    public List<Holding> getAllHoldings() {
+
+        try (SqlSession session =
+                     DBUtil.getSession()) {
+
+            return session.getMapper(HoldingMapper.class)
+                    .getAllHoldings();
+        }
+    }
 }

@@ -33,11 +33,15 @@ public class InvestorDBService {
         }
     }
 
-    public Investor authenticateInvestor(
-            String userId){
-
-        return getInvestorByUserId(userId);
-    }
+//    public Investor authenticateInvestor(
+//            String userId) {
+//
+//        try (SqlSession session = DBUtil.getSession()) {
+//
+//            return session.getMapper(InvestorMapper.class)
+//                    .authenticateInvestor(userId);
+//        }
+//    }
 
     public List<Investor> getAllInvestors(){
 
@@ -70,6 +74,17 @@ public class InvestorDBService {
 
             session.getMapper(InvestorMapper.class)
                     .deleteInvestor(userId);
+
+            session.commit();
+        }
+    }
+
+    public void updateInvestorPassword(Investor investor) {
+
+        try (SqlSession session = DBUtil.getSession()) {
+
+            session.getMapper(InvestorMapper.class)
+                    .updateInvestorPassword(investor);
 
             session.commit();
         }

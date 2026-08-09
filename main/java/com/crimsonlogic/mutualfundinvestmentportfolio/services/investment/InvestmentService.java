@@ -219,6 +219,9 @@ public class InvestmentService {
             System.out.println(e.getMessage());
             return;
         }
+        System.out.println("\nFund Selected Successfully.");
+
+        displayFundDetails(mutualFund);
 
 
         // Step 2 : Enter Amount
@@ -276,8 +279,7 @@ public class InvestmentService {
                 portfolioDBService.getPortfolioByUserId(
                         investor.getUserId());
 
-        holding.setPortfolioId(
-                portfolio.getPortfolioId());
+    holding.setPortfolio(portfolio);
 
         holdingDBService.insertHolding(
                 holding);
@@ -300,8 +302,9 @@ public class InvestmentService {
                 + investment.getAssetGainTotalInvestedYears());
 
         System.out.println("\nInvestment Created Successfully.");
-
-        System.out.println(investment);
+        portfolioService.displayPortfolioDetails(
+                investor.getUserId());
+        displayInvestmentDetails(investment);
 
     }
 
@@ -443,112 +446,153 @@ public class InvestmentService {
         return paymentStatus;
 
     }
+    private Investment createInvestment(
+            Investor investor,
+            MutualFund mutualFund,
+            double amount) {
 
-    private Investment createInvestment(Investor investor,
-                                        MutualFund mutualFund,
-                                        double amount) {
+        Investment investment = new Investment();
 
-        Investment investment =
-                new Investment();
+        // 1. Investment ID
+        investment.setInvestmentId(
+                IdGeneratorUtil.generateInvestmentId()
+        );
 
-        investment.setActivityId(
-                System.currentTimeMillis());
+        // 2. HAS-A Investor
+        investment.setInvestor(investor);
 
-        investment.setInvestorId(
-                investor.getUserId());
+        // 3. HAS-A MutualFund
+        investment.setMutualFund(mutualFund);
 
-        investment.setFundId(
-                mutualFund.getFundId());
+        // 4. Amount
+        investment.setAmount(amount);
 
-        investment.setAmount(
-                amount);
-
+        // 5. Activity Date
         investment.setActivityDate(
-                LocalDate.now());
-        investment.setInvestmentYears(investmentYears);
+                DateUtil.getCurrentDate()
+        );
 
+        // 6. Investment Period
+        investment.setInvestmentYears(
+                investmentYears
+        );
+
+        // 7. Units Purchased
+        double units =
+                amount / mutualFund.getNav();
+
+        investment.setUnitsPurchased(units);
+
+        // 8. Annual Gain
         double annualGain =
                 calculateAnnualGain(
                         amount,
-                        mutualFund.getLumpSumGainPerYear());
-
-        double totalGain =
-                calculateTotalGain(
-                        annualGain);
+                        mutualFund.getLumpSumGainPerYear()
+                );
 
         investment.setAssetGainPerYear(
-                annualGain);
+                annualGain
+        );
+
+        // 9. Total Gain
+        double totalGain =
+                calculateTotalGain(annualGain);
 
         investment.setAssetGainTotalInvestedYears(
-                totalGain);
-
-        double units =
-                amount /
-                        mutualFund.getNav();
-
-        investment.setUnitsPurchased(
-                units);
+                totalGain
+        );
 
         return investment;
-
     }
-    private void startSIPInvestment(Investor investor,
-                                    String recommendedCategory) {
+    private void startSIPInvestment(
+            Investor investor,
+            String recommendedCategory) {
 
-        System.out.println("\n========== SIP INVESTMENT ==========");
+        System.out.println(
+                "\n========== SIP INVESTMENT ==========");
 
-        // Step 1 : Choose Mutual Fund
+
+        // =====================================================
+        // 1. Choose Mutual Fund
+        // =====================================================
+
         MutualFund mutualFund =
-                mutualFundService.chooseMutualFund(recommendedCategory);
+                mutualFundService
+                        .chooseMutualFund(
+                                recommendedCategory);
 
         if (mutualFund == null) {
 
-            System.out.println("Fund Selection Failed.");
+            System.out.println(
+                    "Fund Selection Failed.");
+
+            return;
+        }
+        System.out.println("\nFund Selected Successfully.");
+
+        displayFundDetails(mutualFund);
+
+
+        // =====================================================
+        // 2. Monthly Amount
+        // =====================================================
+
+        System.out.print(
+                "Enter Monthly SIP Amount : ₹");
+
+        double monthlyAmount =
+                sc.nextDouble();
+
+        if (monthlyAmount <
+                mutualFund.getMinimumInvestment()) {
+
+            System.out.println(
+                    "Minimum Investment Amount is ₹"
+                            + mutualFund.getMinimumInvestment());
 
             return;
         }
 
-        // Step 2 : Monthly Amount
-        System.out.print("Enter Monthly SIP Amount : $");
 
-        double monthlyAmount = sc.nextDouble();
+        // =====================================================
+        // 3. Start Date
+        // =====================================================
 
-        if(monthlyAmount < mutualFund.getMinimumInvestment()){
+        LocalDate currentDate =
+                DateUtil.getCurrentDate();
 
-            try{
-                throw new InvalidInvestmentException("Minimum Investment Amount is ₹"
-                        + mutualFund.getMinimumInvestment()+"Please enter valid amount");
-            } catch(Exception e){
-                System.out.println(e.getMessage());
-            }
-            return;
-        }
-
-
-
-        // Step 3 : Start Date
-
-        LocalDate currentDate = DateUtil.getCurrentDate();
-        LocalDate minimumStartDate = currentDate.plusDays(1);
+        LocalDate minimumStartDate =
+                currentDate.plusDays(1);
 
         LocalDate startDate;
 
         while (true) {
 
-            System.out.print("Enter Start Year : ");
+            System.out.print(
+                    "Enter Start Year : ");
+
             int year = sc.nextInt();
 
-            System.out.print("Enter Month : ");
+            System.out.print(
+                    "Enter Month : ");
+
             int month = sc.nextInt();
 
-            System.out.print("Enter Day : ");
+            System.out.print(
+                    "Enter Day : ");
+
             int day = sc.nextInt();
 
             try {
 
-                startDate = LocalDate.of(year, month, day);
+                startDate =
+                        LocalDate.of(
+                                year,
+                                month,
+                                day);
 
-                if (startDate.isBefore(minimumStartDate)) {
+                if (startDate.isBefore(
+                        minimumStartDate)) {
 
                     throw new InvalidDateException(
                             "SIP start date must be on or after "
@@ -559,168 +603,145 @@ public class InvestmentService {
 
             } catch (InvalidDateException e) {
 
-                System.out.println(e.getMessage());
-
+                System.out.println(
+                        e.getMessage());
             }
         }
 
-        // Step 4 : First Payment
 
-        if(!processPayment(monthlyAmount)){
+        // =====================================================
+        // 4. Payment
+        // =====================================================
 
-            System.out.println("Payment Failed.");
+        if (!processPayment(monthlyAmount)) {
+
+            System.out.println(
+                    "Payment Failed.");
 
             return;
         }
 
-        // Step 5 : Create SIP
+
+        // =====================================================
+        // 5. SIP SERVICE DOES EVERYTHING ELSE
+        // =====================================================
 
         SIP sip =
-                createSIP(investor,
+                sipService.startSIP(
+                        investor,
                         mutualFund,
                         monthlyAmount,
                         startDate);
 
-        sipService.createSIP(sip);
 
-        SIPTransaction transaction =
-                createSIPTransaction(
-                        monthlyAmount);
+        System.out.println("Portfolio details");
 
-        transaction.executeTransaction();
+        portfolioService.displayPortfolioDetails(
+                investor.getUserId());
 
-        transactionService.addTransaction(
-                transaction);
-
-        Holding holding =
-                createHolding(
-                        mutualFund,
-                        monthlyAmount,
-                        sip.getUnitsPurchased());
-
-        Portfolio portfolio =
-                portfolioDBService.getPortfolioByUserId(
-                        investor.getUserId());
-
-        holding.setPortfolioId(
-                portfolio.getPortfolioId());
-
-        holdingDBService.insertHolding(
-                holding);
-
-        portfolio.setLastActivityDate(
-                DateUtil.getCurrentDate());
-
-        portfolioDBService.updatePortfolio(
-                portfolio);
+        // =====================================================
+        // 6. Display result
+        // =====================================================
 
         System.out.println(
                 "\nSIP Started Successfully.");
-        System.out.println("--------------------------------");
 
-        System.out.println("Expected Annual Gain : ₹"
-                + sip.getAssetGainPerYear());
+        System.out.println(
+                "--------------------------------");
 
-        System.out.println("Expected Total Gain (" +
-                investmentYears +
-                " Years) : ₹"
-                + sip.getAssetGainTotalInvestedYears());
+        System.out.println(
+                "Expected Annual Gain : ₹"
+                        + sip.getAssetGainPerYear());
 
+        System.out.println(
+                "Expected Total Gain ("
+                        + sip.getInvestmentYears()
+                        + " Years) : ₹"
+                        + sip.getAssetGainTotalInvestedYears());
 
-        System.out.println("\nSIP Created Successfully.");
+        System.out.println(
+                "\nSIP Created Successfully.");
 
         System.out.println(sip);
 
-    }
-
-
-
-    private SIP createSIP(Investor investor,
-                          MutualFund mutualFund,
-                          double monthlyAmount,
-                          LocalDate startDate){
-
-        SIP sip = new SIP();
-
-        sip.setSipId(
-                IdGeneratorUtil.generateSipId());
-
-        sip.setInvestorId(
-                investor.getUserId());
-
-        sip.setFundId(
-                mutualFund.getFundId());
-
-        sip.setMonthlyAmount(
-                monthlyAmount);
-
-        sip.setStartDate(
-                startDate);
-
-        sip.setNextInstallmentDate(
-                startDate.plusMonths(1));
-
-        sip.setSipStatus(
-                "ACTIVE");
-
-        sip.setInvestmentYears(investmentYears);
-
-        double units =
-                monthlyAmount /
-                        mutualFund.getNav();
-
-        sip.setUnitsPurchased(
-                units);
-
-        sip.setActivityDate(
-                DateUtil.getCurrentDate());
-
-        double annualGain =
-                calculateAnnualGain(
-                        monthlyAmount,
-                        mutualFund.getSipGainPerYear());
-
-        double totalGain =
-                calculateTotalGain(
-                        annualGain);
-
-        sip.setAssetGainPerYear(
-                annualGain);
-
-        sip.setAssetGainTotalInvestedYears(
-                totalGain);
-
-
-
-        return sip;
 
     }
 
 
 
-    private SIPTransaction createSIPTransaction(
-            double amount){
 
-        SIPTransaction transaction =
-                new SIPTransaction();
 
-        transaction.setTransactionId(
-                IdGeneratorUtil.generateTransactionId());
+//    SIP sip =
+//            sipService.createSIP(
+//                    investor,
+//                    mutualFund,
+//                    monthlyAmount,
+//                    startDate,
+//                    investmentYears);
+//
+//    SIPTransaction transaction =
+//            sipService.createSIPTransaction(
+//                    investor,
+//                    mutualFund,
+//                    monthlyAmount);
+//
+//transaction.executeTransaction();
 
-        transaction.setAmount(
-                amount);
+    private void displayFundDetails(MutualFund fund) {
 
-        transaction.setTransactionDateTime(
-                DateUtil.getCurrentDateTime());
+        System.out.println("\n========================================");
+        System.out.println("           FUND SELECTED");
+        System.out.println("========================================");
 
-        transaction.setTransactionStatus(
-                "SUCCESS");
+        System.out.println("Fund ID          : " + fund.getFundId());
+        System.out.println("Fund Name        : " + fund.getFundName());
+        System.out.println("Category         : " + fund.getFundCategory());
+        System.out.println("Fund House       : " + fund.getFundHouse());
+        System.out.println("Risk Level       : " + fund.getRiskLevel());
+        System.out.println("NAV              : ₹" + fund.getNav());
+        System.out.println("Minimum Investment: ₹"
+                + fund.getMinimumInvestment());
 
-        transaction.setTransactionType(
-                "SIP");
+        System.out.println("========================================");
+    }
+    private void displayInvestmentDetails(Investment investment) {
 
-        return transaction;
+        System.out.println("\n========================================");
+        System.out.println("        INVESTMENT DETAILS");
+        System.out.println("========================================");
 
+        System.out.println("Investment ID       : "
+                + investment.getInvestmentId());
+
+        System.out.println("Investor ID         : "
+                + investment.getInvestor().getUserId());
+
+        System.out.println("Fund                : "
+                + investment.getMutualFund().getFundName());
+
+        System.out.println("Investment Amount   : ₹"
+                + investment.getAmount());
+
+        System.out.println("Units Purchased     : "
+                + String.format("%.4f",
+                investment.getUnitsPurchased()));
+
+        System.out.println("Investment Period   : "
+                + investment.getInvestmentYears()
+                + " Years");
+
+        System.out.println("Annual Gain         : ₹"
+                + String.format("%.2f",
+                investment.getAssetGainPerYear()));
+
+        System.out.println("Total Expected Gain : ₹"
+                + String.format("%.2f",
+                investment.getAssetGainTotalInvestedYears()));
+
+        System.out.println("Activity Date       : "
+                + investment.getActivityDate());
+
+        System.out.println("========================================");
     }
 
     public double calculateUnits(

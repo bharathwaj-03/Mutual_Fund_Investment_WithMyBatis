@@ -18,6 +18,8 @@ import org.apache.ibatis.session.SqlSession;
 import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.InvestorDBService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.UserDBService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.utilities.security.PasswordUtil;
+import com.crimsonlogic.mutualfundinvestmentportfolio.mybatisservices.NomineeDBService;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Nominee;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +35,8 @@ public class InvestorService {
     private final UserDBService userDBService =
             new UserDBService();
 
+    private final NomineeDBService nomineeDBService =
+            new NomineeDBService();
     private final InvestorDBService investorDBService =
             new InvestorDBService();
 
@@ -177,13 +181,53 @@ public class InvestorService {
         investor.setActive(true);
         investor.setUserRole("INVESTOR");
 
+        System.out.println("\n===== NOMINEE DETAILS =====");
+
+        Nominee nominee = new Nominee();
+
+        nominee.setNomineeId(
+                IdGeneratorUtil.generateNomineeId()
+        );
+
+        System.out.print("Enter Nominee Name : ");
+
+        nominee.setName(
+                sc.next().toUpperCase()
+        );
+
+        System.out.print("Enter Nominee Age : ");
+
+        int nomineeAge = sc.nextInt();
+
+        if (nomineeAge <= 0) {
+
+            System.out.println("Invalid nominee age.");
+            return;
+        }
+
+        nominee.setAge(nomineeAge);
+
+        System.out.print("Enter Nominee Gender : ");
+        nominee.setGender(sc.next());
+
+        System.out.print("Enter Relationship with Nominee : ");
+        nominee.setRelationship(sc.next());
+
+        investor.setNominee(nominee);
+
+
 //        investorMap.put(investor.getUserId(), investor);
         investor.setPassword(
                 PasswordUtil.hashPassword(
                         investor.getPassword()));
 
+        // 1. Insert nominee FIRST
+        nomineeDBService.insertNominee(nominee);
+
+// 2. Insert parent user
         userDBService.insertUser(investor);
 
+// 3. Insert investor child row
         investorDBService.insertInvestor(investor);
 
         System.out.println("\nInvestor Registered Successfully.");
@@ -229,39 +273,27 @@ public class InvestorService {
                 investorId);
     }
 
-    public boolean authenticateInvestor(
-            String userId,
-            String password){
+    public Investor authenticateInvestor(String userId, String password) {
 
         Investor investor =
-                investorDBService
-                        .getInvestorByUserId(
-                                userId);
+                investorDBService.getInvestorByUserId(userId);
 
-        if(investor == null){
-
+        if (investor == null) {
             System.out.println("Investor not found.");
-
-            return false;
+            return null;
         }
 
-        if(!PasswordUtil.verifyPassword(
+        if (!PasswordUtil.verifyPassword(
                 password,
-                investor.getPassword())){
+                investor.getPassword())) {
 
             System.out.println("Incorrect Password.");
-
-            return false;
+            return null;
         }
 
-        System.out.println(
-                "\nWelcome Back "
-                        + investor.getName());
+        System.out.println("\nWelcome " + investor.getName());
 
-        investmentService.startInvestment(
-                investor);
-
-        return true;
+        return investor;
     }
 
     public void updateInvestor(
@@ -290,6 +322,112 @@ public class InvestorService {
 
         System.out.println(
                 "Investor Updated Successfully.");
+    }
+    public Investor existingInvestor() {
+
+        System.out.print("\nEnter User ID : ");
+        String userId = sc.next();
+
+        System.out.print("Enter Password : ");
+        String password = sc.next();
+
+        Investor investor =
+                authenticateInvestor(
+                        userId,
+                        password);
+
+        // Correct password
+        if (investor != null) {
+            return investor;
+        }
+
+        // Wrong password
+        System.out.println("\nIncorrect Password.");
+
+        System.out.println("\n1. Try Again");
+        System.out.println("2. Forgot Password");
+        System.out.print("Choice : ");
+
+        int choice = sc.nextInt();
+
+        switch (choice) {
+
+            case 1 -> {
+                return existingInvestor();
+            }
+
+            case 2 -> {
+
+                boolean changed =
+                        resetPassword(userId);
+
+                if (changed) {
+                    System.out.println(
+                            "\nPassword changed successfully.");
+                }
+
+                return null;
+            }
+
+            default -> {
+                System.out.println("Invalid Choice.");
+                return null;
+            }
+        }
+    }
+
+    public boolean resetPassword(String userId) {
+
+        Investor investor =
+                investorDBService.getInvestorByUserId(userId);
+
+        if (investor == null) {
+
+            System.out.println(
+                    "Investor ID not found.");
+
+            return false;
+        }
+
+        while (true) {
+
+            System.out.print(
+                    "Enter New Password : ");
+
+            String newPassword = sc.next();
+
+            if (newPassword.length() < 6) {
+
+                System.out.println(
+                        "Password should contain minimum 6 characters.");
+
+                continue;
+            }
+
+            System.out.print(
+                    "Confirm New Password : ");
+
+            String confirmPassword = sc.next();
+
+            if (!newPassword.equals(confirmPassword)) {
+
+                System.out.println(
+                        "Passwords do not match. Try again.");
+
+                continue;
+            }
+
+            // Hash before saving
+            String hashedPassword =
+                    PasswordUtil.hashPassword(newPassword);
+
+            investor.setPassword(hashedPassword);
+
+            investorDBService.updateInvestorPassword(
+                    investor);
+
+            return true;
+        }
     }
 
     public void deleteInvestor(

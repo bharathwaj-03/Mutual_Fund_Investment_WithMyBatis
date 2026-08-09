@@ -25,14 +25,17 @@
         <result property="averageNav"
                 column="average_nav"/>
 
-        <!-- ========================= -->
         <!-- HAS-A MutualFund -->
-        <!-- ========================= -->
-
         <association property="mutualFund"
                      javaType="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.MutualFund"
                      select="com.crimsonlogic.mutualfundinvestmentportfolio.mapper.MutualFundMapper.getFundById"
                      column="fund_id"/>
+
+        <!-- HAS-A Portfolio -->
+        <association property="portfolio"
+                     javaType="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfolio.Portfolio"
+                     select="com.crimsonlogic.mutualfundinvestmentportfolio.mapper.PortfolioMapper.getPortfolioById"
+                     column="portfolio_id"/>
 
     </resultMap>
 
@@ -122,13 +125,15 @@
     <select id="getHoldingsByPortfolio"
             resultMap="holdingResult">
 
-        SELECT *
-
+        SELECT
+        holding_id,
+        portfolio_id,
+        fund_id,
+        units_owned,
+        invested_amount,
+        average_nav
         FROM holding
-
-        WHERE portfolio_id=#{portfolioId}
-
-        ORDER BY holding_id
+        WHERE portfolio_id = #{portfolioId}
 
     </select>
 

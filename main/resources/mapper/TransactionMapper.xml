@@ -64,7 +64,7 @@
     </resultMap>
 
     <resultMap id="purchaseTransactionResult"
-               type="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.transaction.PurchaseTransaction"
+               type="com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.transaction.BuyTransaction"
                extends="transactionResult"/>
 
     <resultMap id="sipTransactionResult"

@@ -1,19 +1,38 @@
 package com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.financeactivity;
 
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.FinancialActivity;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.abstraction.MutualFund;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor;
 
 import java.util.Objects;
 
 public class Investment extends FinancialActivity {
 
 
-    private String investorId;
-    private String fundId;
+
     private double assetGainPerYear;
     private double assetGainTotalInvestedYears;
     private double unitsPurchased;
     private int investmentYears;
     private String investmentId;
+    private Investor investor;
+    private MutualFund mutualFund;
+
+    public MutualFund getMutualFund() {
+        return mutualFund;
+    }
+
+    public void setMutualFund(MutualFund mutualFund) {
+        this.mutualFund = mutualFund;
+    }
+
+    public Investor getInvestor() {
+        return investor;
+    }
+
+    public void setInvestor(Investor investor) {
+        this.investor = investor;
+    }
 
     public String getInvestmentId() {
         return investmentId;
@@ -50,21 +69,8 @@ public class Investment extends FinancialActivity {
     public Investment() {
     }
 
-    public String getInvestorId() {
-        return investorId;
-    }
 
-    public void setInvestorId(String investorId) {
-        this.investorId = investorId;
-    }
 
-    public String getFundId() {
-        return fundId;
-    }
-
-    public void setFundId(String fundId) {
-        this.fundId = fundId;
-    }
 
     public double getUnitsPurchased() {
         return unitsPurchased;
@@ -74,11 +80,7 @@ public class Investment extends FinancialActivity {
         this.unitsPurchased = unitsPurchased;
     }
 
-    public Investment(String investorId, String fundId, double unitsPurchased) {
-        this.investorId = investorId;
-        this.fundId = fundId;
-        this.unitsPurchased = unitsPurchased;
-    }
+
 
 //    public Investment(long activityId, double amount, LocalDate activityDate, long investorId, long fundId, double unitsPurchased) {
 //        super(activityId, amount, activityDate);
@@ -87,25 +89,29 @@ public class Investment extends FinancialActivity {
 //        this.unitsPurchased = unitsPurchased;
 //    }
 
+
     @Override
     public String toString() {
         return "Investment{" +
-                "investorId=" + investorId +
-                ", fundId=" + fundId +
+                "assetGainPerYear=" + assetGainPerYear +
+                ", assetGainTotalInvestedYears=" + assetGainTotalInvestedYears +
                 ", unitsPurchased=" + unitsPurchased +
+                ", investmentYears=" + investmentYears +
+                ", investmentId='" + investmentId + '\'' +
+                ", investor=" + investor +
+                ", mutualFund=" + mutualFund +
                 '}';
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Investment that = (Investment) o;
-        return investorId == that.investorId && fundId == that.fundId && Double.compare(unitsPurchased, that.unitsPurchased) == 0;
+        return Double.compare(assetGainPerYear, that.assetGainPerYear) == 0 && Double.compare(assetGainTotalInvestedYears, that.assetGainTotalInvestedYears) == 0 && Double.compare(unitsPurchased, that.unitsPurchased) == 0 && investmentYears == that.investmentYears && Objects.equals(investmentId, that.investmentId) && Objects.equals(investor, that.investor) && Objects.equals(mutualFund, that.mutualFund);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(investorId, fundId, unitsPurchased);
+        return Objects.hash(assetGainPerYear, assetGainTotalInvestedYears, unitsPurchased, investmentYears, investmentId, investor, mutualFund);
     }
 }

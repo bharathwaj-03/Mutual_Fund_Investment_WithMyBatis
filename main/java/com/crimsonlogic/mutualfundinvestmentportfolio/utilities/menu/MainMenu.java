@@ -10,7 +10,7 @@ import com.crimsonlogic.mutualfundinvestmentportfolio.services.payment.PaymentSe
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.portfolio.PortfolioService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.redemption.RedemptionService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.report.ReportService;
-import com.crimsonlogic.mutualfundinvestmentportfolio.services.report.ReportStreamService;
+//import com.crimsonlogic.mutualfundinvestmentportfolio.services.report.ReportStreamService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.sip.SIPService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.transaction.TransactionService;
 
@@ -41,10 +41,13 @@ public class MainMenu {
                     transactionService,
                     sipService);
 
+//    RedemptionService redemptionService =
+//            new RedemptionService(
+//                    portfolioService,
+//                    mutualFundService);
     RedemptionService redemptionService =
             new RedemptionService(
-                    portfolioService,
-                    mutualFundService);
+                    portfolioService);
 
 
     ReportService reportService= new ReportService( portfolioService,
@@ -54,13 +57,13 @@ public class MainMenu {
                     portfolioService,
                     investmentService);
 
-    ReportStreamService reportStreamService =
-            new ReportStreamService(
-                    investorService,
-                    mutualFundService,
-                    portfolioService,
-                    transactionService,
-                    sipService);
+//    ReportStreamService reportStreamService =
+//            new ReportStreamService(
+//                    investorService,
+//                    mutualFundService,
+//                    portfolioService,
+//                    transactionService,
+//                    sipService);
 
     AdminService adminService =
             new AdminService(
@@ -94,6 +97,8 @@ public class MainMenu {
 
                 case 1  -> {
 
+
+
                     System.out.print("User ID : ");
 
                     String userId = sc.next();
@@ -109,14 +114,14 @@ public class MainMenu {
                         new AdminMenu(
                                 adminService,
                                 redemptionService,
-                                reportService,
-                                reportStreamService)
+                                reportService
+                               )
                                 .displayMenu();
                     }
                 }
 
-                case 2 -> new InvestorMenu(investorService,redemptionService,reportService,reportStreamService)
-                        .displayMenu();
+                case 2 -> new InvestorMenu(investorService,redemptionService,reportService,investmentService)   .displayMenu();
+
 
                 case 0 -> {
 
