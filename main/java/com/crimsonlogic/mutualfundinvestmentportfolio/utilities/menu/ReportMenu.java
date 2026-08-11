@@ -138,6 +138,14 @@ public class ReportMenu {
             System.out.println("30. Transactions Sorted By Date");
             System.out.println("31. Transactions Sorted By Amount");
 
+            System.out.println("\n------------- NAV History ------------");
+            System.out.println("32. NAV Summary Statistics");
+            System.out.println("33. NAV Change Latest");
+            System.out.println("34. NAV Increase");
+            System.out.println("35. NAV Decrease");
+
+
+
 
             System.out.println("\n0. Back");
 

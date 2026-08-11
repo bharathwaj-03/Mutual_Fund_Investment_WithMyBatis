@@ -14,6 +14,7 @@ import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.portfo
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.transaction.BuyTransaction;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.transaction.SIPTransaction;
 import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.implementation.user.Investor;
+import com.crimsonlogic.mutualfundinvestmentportfolio.pojo.interfaces.UserDataValidation;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.mutualfund.MutualFundService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.payment.PaymentService;
 import com.crimsonlogic.mutualfundinvestmentportfolio.services.portfolio.PortfolioService;
@@ -70,6 +71,45 @@ public class InvestmentService {
     public InvestmentService(){
 
     }
+
+    public UserDataValidation cardNumberValidate = (String str) -> {
+
+        if (str == null || str.trim().isEmpty()) {
+            throw new UserDataValidationException(
+                    "Card number cannot be empty."
+            );
+        }
+
+        boolean isValid = str.matches("^\\d{16}$");
+
+        if (!isValid) {
+            throw new UserDataValidationException(
+                    "Card number must contain exactly 16 digits."
+            );
+        }
+
+        return str;
+    };
+
+
+    public UserDataValidation accountNumberValidate = (String str) -> {
+
+        if (str == null || str.trim().isEmpty()) {
+            throw new UserDataValidationException(
+                    "Account number cannot be empty."
+            );
+        }
+
+        boolean isValid = str.matches("^\\d{12}$");
+
+        if (!isValid) {
+            throw new UserDataValidationException(
+                    "Account number must contain exactly 12 digits."
+            );
+        }
+
+        return str;
+    };
 
     public InvestmentService(MutualFundService mutualFundService,
                              PortfolioService portfolioService,
@@ -430,33 +470,62 @@ public class InvestmentService {
 
             case 2:
 
-                CardPayment card =
-                        new CardPayment();
+                CardPayment card = new CardPayment();
 
-                System.out.print("Enter Card Number : ");
+                while (true) {
+                    try {
+                        System.out.print("Enter Card Number : ");
 
-                card.setCardNumber(sc.next());
+                        String cardNumber = sc.next();
+
+                        card.setCardNumber(
+                                cardNumberValidate.validate(cardNumber)
+                        );
+
+                        break;
+
+                    } catch (UserDataValidationException e) {
+                        System.out.println("Error: " + e.getMessage());
+                    }
+                }
+
 
                 System.out.print("Enter Card Holder Name : ");
 
-                card.setCardHolderName(sc.next());
+                card.setCardHolderName(
+                        sc.next()
+                );
 
                 paymentMethod = card;
 
                 break;
-
             case 3:
 
-                BankPayment bank =
-                        new BankPayment();
+                BankPayment bank = new BankPayment();
 
                 System.out.print("Enter Bank Name : ");
 
-                bank.setBankName(sc.next());
+                bank.setBankName(
+                        sc.next()
+                );
 
-                System.out.print("Enter Account Number : ");
 
-                bank.setAccountNumber(sc.next());
+                while (true) {
+                    try {
+                        System.out.print("Enter Account Number : ");
+
+                        String accountNumber = sc.next();
+
+                        bank.setAccountNumber(
+                                accountNumberValidate.validate(accountNumber)
+                        );
+
+                        break;
+
+                    } catch (UserDataValidationException e) {
+                        System.out.println("Error: " + e.getMessage());
+                    }
+                }
 
                 paymentMethod = bank;
 
