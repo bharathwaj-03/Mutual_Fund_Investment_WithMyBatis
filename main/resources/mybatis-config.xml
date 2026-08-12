@@ -1,26 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
-        <!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
-                "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-config.dtd">
 
 <configuration>
+
+    <!-- Load database properties -->
+    <properties resource="db.properties"/>
 
     <environments default="development">
 
         <environment id="development">
 
             <transactionManager type="JDBC"/>
-            <!-- type of connection pool (db connections are maintained here)-->
+
+            <!-- type of connection pool -->
             <dataSource type="POOLED">
-                <property name="driver" value="com.mysql.cj.jdbc.Driver"/>
-                <property name="url" value="jdbc:mysql://localhost:3306/mutualfundinvestment"/>
-                <property name="username" value="root"/>
-                <property name="password" value="samsung"/>
+
+                <property name="driver"
+                          value="${db.driver}"/>
+
+                <property name="url"
+                          value="${db.url}"/>
+
+                <property name="username"
+                          value="${db.username}"/>
+
+                <property name="password"
+                          value="${db.password}"/>
+
             </dataSource>
 
         </environment>
 
     </environments>
+
     <mappers>
+
         <!-- User -->
         <mapper resource="mapper/UserMapper.xml"/>
 
@@ -30,7 +46,8 @@
         <!-- Investor -->
         <mapper resource="mapper/InvestorMapper.xml"/>
 
-        <mapper resource="mapper/InvestmentMapper.xml"></mapper>
+        <!-- Investment -->
+        <mapper resource="mapper/InvestmentMapper.xml"/>
 
         <!-- Nominee -->
         <mapper resource="mapper/NomineeMapper.xml"/>
@@ -53,7 +70,7 @@
         <!-- Redemption -->
         <mapper resource="mapper/RedemptionMapper.xml"/>
 
-        <!-- NAVHistory-->
+        <!-- NAV History -->
         <mapper resource="mapper/NAVHistoryMapper.xml"/>
 
     </mappers>
