@@ -17,7 +17,7 @@ import java.util.Scanner;
 
 public class ReportMenu {
 
-    private final Scanner sc = new Scanner(System.in);
+ Scanner sc = new Scanner(System.in);
 
     // =========================================================
     // DB SERVICES

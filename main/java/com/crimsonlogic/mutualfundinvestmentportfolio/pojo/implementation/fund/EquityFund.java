@@ -6,11 +6,6 @@ public class EquityFund extends MutualFund {
 
 
 
-//    int minimumInvestment=1000;
-//
-//    double sipGainPerYear;
-//    double lumpSumGainPerYear;
-
 
 
     @Override

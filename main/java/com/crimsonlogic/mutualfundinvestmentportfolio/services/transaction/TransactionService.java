@@ -93,19 +93,66 @@ public class TransactionService {
         List<Transaction> transactions =
                 transactionDBService.getAllTransactions();
 
+        if (transactions == null || transactions.isEmpty()) {
 
-        if (transactions.isEmpty()) {
-
-            System.out.println(
-                    "No transactions available."
-            );
-
+            System.out.println("\nNo transactions available.");
             return;
         }
 
-        transactions.forEach(
-                System.out::println
-        );
+        System.out.println("\n==============================================================");
+        System.out.println("                    ALL TRANSACTIONS");
+        System.out.println("==============================================================");
+
+        for (Transaction transaction : transactions) {
+
+            System.out.println("----------------------------------------------");
+
+            System.out.println("Transaction ID     : "
+                    + transaction.getTransactionId());
+
+            // Investor
+            if (transaction.getInvestor() != null) {
+
+                System.out.println("Investor ID        : "
+                        + transaction.getInvestor().getUserId());
+
+                System.out.println("Investor Name      : "
+                        + transaction.getInvestor().getName());
+
+            } else {
+
+                System.out.println("Investor            : Not Available");
+            }
+
+            // Mutual Fund
+            if (transaction.getMutualFund() != null) {
+
+                System.out.println("Fund ID            : "
+                        + transaction.getMutualFund().getFundId());
+
+                System.out.println("Fund Name          : "
+                        + transaction.getMutualFund().getFundName());
+
+            } else {
+
+                System.out.println("Mutual Fund        : Not Available");
+            }
+
+            System.out.println("Amount             : ₹"
+                    + String.format("%.2f",
+                    transaction.getAmount()));
+
+            System.out.println("Transaction Type   : "
+                    + transaction.getTransactionType());
+
+            System.out.println("Status             : "
+                    + transaction.getTransactionStatus());
+
+            System.out.println("Date & Time        : "
+                    + transaction.getTransactionDateTime());
+        }
+
+        System.out.println("==============================================================");
     }
 
     public Transaction getLatestTransaction(){
@@ -166,16 +213,7 @@ public class TransactionService {
                 .toList();
     }
 
-//    public List<Transaction> getTransactionsByDate() {
-//
-//        return transactionList.stream()
-//                .sorted(
-//                        Comparator.comparing(
-//                                Transaction::getTransactionDateTime
-//                        )
-//                )
-//                .toList();
-//    }
+
 
 
 }

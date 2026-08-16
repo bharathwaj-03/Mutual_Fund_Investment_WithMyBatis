@@ -15,7 +15,7 @@ import java.util.Scanner;
 public class InvestorMenu {
 
 
-    private final Scanner sc = new Scanner(System.in);
+ Scanner sc = new Scanner(System.in);
     private final InvestorService investorService;
     private final  RedemptionService redemptionService;
     private final ReportService reportService;
@@ -24,7 +24,7 @@ public class InvestorMenu {
 private final InvestmentService investmentService;
 
     private final ReportMenu reportMenu;
-    //private final ReportStreamService reportStreamService;
+
 
     public InvestorMenu(InvestorService investorService,
                         RedemptionService redemptionService,
@@ -49,10 +49,9 @@ private final InvestmentService investmentService;
 
             System.out.println("1. New Investor");
             System.out.println("2. Existing Investor");
-            System.out.println("3. Redeem Units");
-            System.out.println("4. View Portfolio Performance");
-            System.out.println("5. View Capital Gain Report");
-            System.out.println("6. View Investment Report");
+            System.out.println("3. View Portfolio Performance");
+            System.out.println("4. View Capital Gain Report");
+            System.out.println("5. View Investment Report");
 //            System.out.println("7. Report Stream Service");
 
             System.out.println("0. Back");
@@ -77,37 +76,37 @@ private final InvestmentService investmentService;
                     }
                 }
 
+//                case 3 -> {
+//
+//                    System.out.print("Enter Investor ID : ");
+//                    String investorId = sc.next();
+//
+//                    redemptionService.redeemUnits(investorId);
+//                }
+
                 case 3 -> {
-
-                    System.out.print("Enter Investor ID : ");
-                    String investorId = sc.next();
-
-                    redemptionService.redeemUnits(investorId);
-                }
-
-                case 4 -> {
 
                     System.out.print("Enter Investor ID : ");
                     reportService.viewPortfolioPerformance(sc.next());
                 }
 
-                case 5 -> {
+                case 4 -> {
 
                     System.out.print("Enter Investor ID : ");
                     reportService.generateCapitalGainReport(sc.next());
                 }
 
-                case 6 -> {
+                case 5 -> {
 
                     System.out.print("Enter Investor ID : ");
                     reportService.generateInvestmentReport(sc.next());
                 }
 //
-                case 7 -> {
-
-                    System.out.print("Enter Investor ID : ");
-                    reportMenu.displayMenu();
-                }
+//                case 7 -> {
+//
+//                    System.out.print("Enter Investor ID : ");
+//                    reportMenu.displayMenu();
+//                }
 
                 case 0 ->
                         System.out.println("Returning...");

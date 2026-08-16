@@ -17,7 +17,7 @@ import com.crimsonlogic.mutualfundinvestmentportfolio.services.transaction.Trans
 
 public class MainMenu {
 
-    private final Scanner sc = new Scanner(System.in);
+    Scanner sc = new Scanner(System.in);
 
 
 
@@ -41,10 +41,7 @@ public class MainMenu {
                     transactionService,
                     sipService);
 
-//    RedemptionService redemptionService =
-//            new RedemptionService(
-//                    portfolioService,
-//                    mutualFundService);
+
     RedemptionService redemptionService =
             new RedemptionService(
                     portfolioService);
@@ -57,13 +54,7 @@ public class MainMenu {
                     portfolioService,
                     investmentService);
 
-//    ReportStreamService reportStreamService =
-//            new ReportStreamService(
-//                    investorService,
-//                    mutualFundService,
-//                    portfolioService,
-//                    transactionService,
-//                    sipService);
+
 
     AdminService adminService =
             new AdminService(
@@ -99,11 +90,11 @@ public class MainMenu {
 
 
 
-                    System.out.print("User ID : ");
+                    System.out.print("Enter Admin ID : ");
 
                     String userId = sc.next();
 
-                    System.out.print("Password : ");
+                    System.out.print("Enter Password : ");
 
                     String password = sc.next();
 

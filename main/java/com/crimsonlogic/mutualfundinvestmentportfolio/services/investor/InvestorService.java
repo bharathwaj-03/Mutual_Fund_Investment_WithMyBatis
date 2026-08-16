@@ -31,8 +31,7 @@ import java.util.Scanner;
 
 public class InvestorService {
 
-//    private final Map<String, Investor> investorMap =
-//            new HashMap<>();
+
 
     private final UserDBService userDBService =
             new UserDBService();
@@ -46,9 +45,9 @@ public class InvestorService {
 
     private final InvestmentService investmentService;
 
-    //  private final Investment investment;
 
-    private final Scanner sc =
+
+  Scanner sc =
             new Scanner(System.in);
 
     private final IdGeneratorUtil idGeneratorUtil =
@@ -64,7 +63,7 @@ public class InvestorService {
 
         this.portfolioService = portfolioService;
         this.investmentService = investmentService;
-        //   this.investment=investment;
+
     }
 
     // ==================== Uses String Validation Functional Interface====================
@@ -104,7 +103,7 @@ public class InvestorService {
     public UserDataValidation panValidate = (String str) -> {
         boolean isValid = str.matches("^[A-Z]{5}[0-9]{4}[A-Z]{1}$");
         if (!isValid) {
-            throw new UserDataValidationException("Please enter a valid PAN (5 letters IN CAPS followed by 5 digits).");
+            throw new UserDataValidationException("Please enter a valid PAN (5 letters IN CAPS followed by 4 digits and one LETTER).");
         }
         return str;
     };
@@ -420,35 +419,7 @@ public class InvestorService {
 
         investmentService.startInvestment(investor);
     }
-    // ==========================
-    // EXISTING INVESTOR
-    // ==========================
 
-//    public void startExistingInvestor(
-//            String investorId) {
-//
-//        Investor investor =
-//                investorMap.get(investorId);
-//
-//        try{
-//            if (investor == null) {
-//
-//                throw new InvestorNotFoundException("Investor id not found ,please register yourself first");
-//            }
-//        }catch(Exception e){
-//            System.out.println(e.getMessage());
-//            return;
-//        }
-//
-//
-//
-//        System.out.println(
-//                "\nWelcome Back "
-//                        + investor.getName());
-//
-//        investmentService.startInvestment(
-//                investor);
-//    }
 
     public Investor searchInvestor(
             String investorId) {
@@ -509,7 +480,7 @@ public class InvestorService {
     }
     public Investor existingInvestor() {
 
-        System.out.print("\nEnter User ID : ");
+        System.out.print("\nEnter Investor ID : ");
         String userId = sc.next();
 
         System.out.print("Enter Password : ");
@@ -627,19 +598,71 @@ public class InvestorService {
     public void viewAllInvestors() {
 
         List<Investor> investors =
-                investorDBService
-                        .getAllInvestors();
+                investorDBService.getAllInvestors();
 
-        if(investors.isEmpty()){
+        if (investors == null || investors.isEmpty()) {
 
-            System.out.println(
-                    "No Investors Found.");
-
+            System.out.println("\nNo Investors Found.");
             return;
         }
 
-        investors.forEach(
-                System.out::println);
+        System.out.println("\n==============================================================");
+        System.out.println("                    ALL INVESTORS");
+        System.out.println("==============================================================");
+
+        for (Investor investor : investors) {
+
+            System.out.println("----------------------------------------------");
+
+            System.out.println("Investor ID       : "
+                    + investor.getUserId());
+
+            System.out.println("Name              : "
+                    + investor.getName());
+
+            System.out.println("Email             : "
+                    + investor.getEmail());
+
+            System.out.println("Phone Number      : "
+                    + investor.getPhoneNumber());
+
+            System.out.println("PAN Number        : "
+                    + investor.getPanNumber());
+
+            System.out.println("Registration Date : "
+                    + investor.getRegistrationDate());
+
+            System.out.println("Risk Profile      : "
+                    + investor.getRiskProfile());
+
+            System.out.println("Active            : "
+                    + investor.isActive());
+
+            if (investor.getNominee() != null) {
+
+                System.out.println("\nNominee Details");
+                System.out.println("Nominee ID        : "
+                        + investor.getNominee().getNomineeId());
+
+                System.out.println("Nominee Name      : "
+                        + investor.getNominee().getName());
+
+                System.out.println("Nominee Age       : "
+                        + investor.getNominee().getAge());
+
+                System.out.println("Nominee Gender    : "
+                        + investor.getNominee().getGender());
+
+                System.out.println("Relationship      : "
+                        + investor.getNominee().getRelationship());
+
+            } else {
+
+                System.out.println("\nNominee Details   : Not Available");
+            }
+        }
+
+        System.out.println("==============================================================");
     }
 
 

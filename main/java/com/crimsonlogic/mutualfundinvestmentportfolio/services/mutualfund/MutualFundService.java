@@ -34,7 +34,7 @@ public class MutualFundService {
     public final Map<String, Integer> hybridSchemes =
             new LinkedHashMap<>();
 
-    private final Scanner sc = new Scanner(System.in);
+   Scanner sc = new Scanner(System.in);
     String riskProfile="";
 
     public MutualFundService() {
@@ -345,6 +345,10 @@ public class MutualFundService {
         System.out.print("Current NAV : ");
         double nav = sc.nextDouble();
 
+
+
+        System.out.println();
+
         MutualFund fund;
 
         switch (category) {
@@ -416,6 +420,7 @@ public class MutualFundService {
         double oldNAV =
                 mutualFund.getNav();
 
+        // 4. Prevent same NAV
         // 4. Prevent same NAV
         if (oldNAV == newNAV) {
 

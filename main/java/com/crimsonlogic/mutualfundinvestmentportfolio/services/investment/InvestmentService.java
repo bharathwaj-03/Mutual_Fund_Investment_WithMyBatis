@@ -38,11 +38,9 @@ import java.util.Scanner;
 
 public class InvestmentService {
 
-//    private List<Investment> investmentList =
-//            new ArrayList<>();
 
 
-    private Scanner sc =
+     Scanner sc =
             new Scanner(System.in);
 
     private final InvestmentDBService investmentDBService =
@@ -285,7 +283,7 @@ public class InvestmentService {
 
             try{
                 throw new InvalidInvestmentException("Minimum Investment Amount is ₹"
-                        + mutualFund.getMinimumInvestment()+"Please enter valid amount");
+                        + mutualFund.getMinimumInvestment()+" Please enter valid amount");
             } catch(Exception e){
                 System.out.println(e.getMessage());
             }
@@ -300,7 +298,7 @@ public class InvestmentService {
 
             try{
                 throw new InvalidInvestmentException("Maximum Investment Amount is $1000000"
-                        +"Please enter valid amount");
+                        +" Please enter valid amount");
             } catch(Exception e){
                 System.out.println(e.getMessage());
             }
@@ -656,7 +654,7 @@ public class InvestmentService {
 
             try{
                 throw new InvalidInvestmentException("Minimum Investment Amount is ₹"
-                        + mutualFund.getMinimumInvestment()+"Please enter valid amount");
+                        + mutualFund.getMinimumInvestment()+" Please enter valid amount");
             } catch(Exception e){
                 System.out.println(e.getMessage());
             }
@@ -668,7 +666,7 @@ public class InvestmentService {
 
             try{
                 throw new InvalidInvestmentException("Monthly maximum Investment Amount is $100000"
-                        + "Please enter valid amount");
+                        + " Please enter valid amount");
             } catch(Exception e){
                 System.out.println(e.getMessage());
             }

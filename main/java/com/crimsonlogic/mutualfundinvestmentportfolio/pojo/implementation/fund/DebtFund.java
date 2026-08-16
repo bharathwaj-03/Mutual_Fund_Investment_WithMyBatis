@@ -6,22 +6,6 @@ public class DebtFund extends MutualFund {
 
 
 
-//private int minimumInvestment;
-//
-//
-//
-//
-//
-//
-//    public int getMinimumInvestment() {
-//        return minimumInvestment;
-//    }
-//
-//    public void setMinimumInvestment(int minimumInvestment) {
-//        this.minimumInvestment = minimumInvestment;
-//    }
-
-
 
 
     @Override
